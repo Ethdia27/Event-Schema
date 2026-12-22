@@ -3,6 +3,7 @@ import {
   isPlainObject,
   type JsonObject,
   type JsonValue,
+  resolveNode,
   type UniversalSchema,
 } from '@eventschema/core';
 import type { ErrorObject, Options, ValidateFunction } from 'ajv';
@@ -103,14 +104,15 @@ export function parseJsonSchemaDocument(document: JsonValue): {
   };
   if (typeof source.title === 'string') schema.name = source.title;
   if (typeof source.description === 'string') schema.description = source.description;
-  if (root.kind !== 'object' && root.kind !== 'ref' && root.kind !== 'union') {
+  const target = resolveNode(schema, root);
+  if (target.kind !== 'object' && target.kind !== 'union') {
     schema.diagnostics.push({
       severity: 'warning',
       code: 'non_object_root',
       message: 'Event payloads are normally objects. Other root types cannot gain fields later.',
     });
   }
-  if (root.extensions?.implicitType) {
+  if (target.extensions?.implicitType) {
     schema.diagnostics.push({
       severity: 'warning',
       code: 'implicit_type',

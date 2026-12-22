@@ -6,6 +6,9 @@
     },
     {
       "path": "packages/schema-engine"
+    },
+    {
+      "path": "packages/compatibility"
     }
   ]
 }

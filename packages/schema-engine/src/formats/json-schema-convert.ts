@@ -74,7 +74,9 @@ export class JsonSchemaConverter {
   }
 
   convertRoot(): SchemaNode {
-    return this.convert(this.#document, '');
+    const root = this.convert(this.#document, '');
+    // A recursive root is also a definition. Point to it, so that there is only one copy to compare.
+    return Object.hasOwn(this.definitions, '#') ? { kind: 'ref', ref: '#', name: '#' } : root;
   }
 
   convert(schema: JsonValue, pointer: string): SchemaNode {

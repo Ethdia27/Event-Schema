@@ -58,13 +58,6 @@ describe('JSON Schema conversion', () => {
       'c',
       'c.m',
       'parent',
-      'parent.a',
-      'parent.a.city',
-      'parent.b',
-      'parent.b.city',
-      'parent.c',
-      'parent.c.m',
-      'parent.parent',
     ]);
   });
 
