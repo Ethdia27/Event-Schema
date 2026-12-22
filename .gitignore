@@ -9,3 +9,4 @@ coverage/
 .eventschema/cache/
 apps/docs/.vitepress/cache/
 *.log
+packages/codegen/test/.generated/

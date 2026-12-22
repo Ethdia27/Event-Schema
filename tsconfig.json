@@ -27,6 +27,9 @@
     },
     {
       "path": "packages/storage-postgres"
+    },
+    {
+      "path": "packages/codegen"
     }
   ]
 }
