@@ -1,0 +1,31 @@
+{
+  "name": "eventschema-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Universal event schema registry and governance infrastructure",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b && pnpm --filter @eventschema/dashboard build",
+    "build:packages": "tsc -b",
+    "clean": "tsc -b --clean",
+    "typecheck": "tsc -b",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bench": "node tests/benchmarks/run.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

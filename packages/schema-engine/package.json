@@ -1,0 +1,39 @@
+{
+  "name": "@eventschema/schema-engine",
+  "version": "0.1.0",
+  "description": "Format adapters that parse, normalise and validate JSON Schema, Avro, Protobuf, AsyncAPI and CloudEvents",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethdia27/Event-Schema.git",
+    "directory": "packages/schema-engine"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@eventschema/core": "workspace:*",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "avsc": "^5.7.9",
+    "protobufjs": "^8.8.1",
+    "yaml": "^2.9.1"
+  }
+}
