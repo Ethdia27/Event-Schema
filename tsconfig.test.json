@@ -1,0 +1,29 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "incremental": false,
+    "types": [
+      "node"
+    ],
+    "rootDir": ".",
+    "paths": {
+      "@eventschema/*": [
+        "./packages/*/src/index.ts",
+        "./packages/integrations/*/src/index.ts",
+        "./apps/*/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "packages/**/test/**/*.ts",
+    "apps/*/test/**/*.ts",
+    "tests/**/*.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/dist"
+  ]
+}

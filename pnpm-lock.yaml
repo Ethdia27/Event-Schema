@@ -77,6 +77,30 @@ importers:
         specifier: workspace:*
         version: link:../graph
 
+  packages/registry:
+    dependencies:
+      '@eventschema/compatibility':
+        specifier: workspace:*
+        version: link:../compatibility
+      '@eventschema/core':
+        specifier: workspace:*
+        version: link:../core
+      '@eventschema/governance':
+        specifier: workspace:*
+        version: link:../governance
+      '@eventschema/graph':
+        specifier: workspace:*
+        version: link:../graph
+      '@eventschema/impact-analysis':
+        specifier: workspace:*
+        version: link:../impact-analysis
+      '@eventschema/schema-engine':
+        specifier: workspace:*
+        version: link:../schema-engine
+      '@eventschema/validation':
+        specifier: workspace:*
+        version: link:../validation
+
   packages/schema-engine:
     dependencies:
       '@eventschema/core':

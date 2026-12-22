@@ -110,6 +110,14 @@ export interface SchemaRecord {
   deletedAt: Timestamp | null;
 }
 
+/** A named event. Exists as soon as a schema or a service refers to it. */
+export interface EventRecord {
+  id: string;
+  namespace: string;
+  name: string;
+  createdAt: Timestamp;
+}
+
 export type VersionState = 'pending_approval' | 'published' | 'deprecated' | 'rejected';
 
 export interface Deprecation {
@@ -179,6 +187,7 @@ export interface Declaration {
 
 /** Aggregated telemetry for one service, event, role, environment and version. */
 export interface Observation {
+  id: string;
   serviceId: string;
   namespace: string;
   event: string;
@@ -192,11 +201,14 @@ export interface Observation {
   lastSeenAt: Timestamp;
 }
 
+/** Usage within one hour, for history charts and health. */
 export interface UsageBucket {
   /** Start of the UTC hour. */
   bucket: Timestamp;
-  role: DependencyRole;
   serviceId: string;
+  namespace: string;
+  event: string;
+  role: DependencyRole;
   environment: string;
   version: number | null;
   messageCount: number;
@@ -264,7 +276,9 @@ export interface AuditRecord {
   id: string;
   actor: Actor;
   action: string;
-  target: { type: string; id: string; name: string };
+  targetType: string;
+  targetId: string;
+  targetName: string;
   details: JsonValue;
   requestId: string | null;
   createdAt: Timestamp;
@@ -303,4 +317,27 @@ export interface ValidationBucket {
 export interface Page<T> {
   data: T[];
   nextCursor: string | null;
+}
+
+/** Stored result of comparing a candidate with the existing versions of a schema. */
+export interface CompatibilityCheckRecord {
+  id: string;
+  schemaId: string;
+  /** Null when the candidate was only checked, or was refused and never stored. */
+  version: number | null;
+  policy: CompatibilityPolicy;
+  status: string;
+  compatible: boolean;
+  against: number[];
+  /** The full report, as returned at the time of the check. */
+  report: JsonValue;
+  createdBy: string;
+  createdAt: Timestamp;
+}
+
+export interface MembershipRecord {
+  id: string;
+  userId: string;
+  role: Role;
+  createdAt: Timestamp;
 }

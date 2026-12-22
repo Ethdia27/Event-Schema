@@ -1,0 +1,40 @@
+{
+  "name": "@eventschema/registry",
+  "version": "0.1.0",
+  "description": "Schema registry use cases with pluggable storage, approval workflows and service intelligence",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethdia27/Event-Schema.git",
+    "directory": "packages/registry"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@eventschema/core": "workspace:*",
+    "@eventschema/schema-engine": "workspace:*",
+    "@eventschema/compatibility": "workspace:*",
+    "@eventschema/validation": "workspace:*",
+    "@eventschema/governance": "workspace:*",
+    "@eventschema/graph": "workspace:*",
+    "@eventschema/impact-analysis": "workspace:*"
+  }
+}

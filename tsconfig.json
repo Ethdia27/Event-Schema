@@ -21,6 +21,9 @@
     },
     {
       "path": "packages/impact-analysis"
+    },
+    {
+      "path": "packages/registry"
     }
   ]
 }

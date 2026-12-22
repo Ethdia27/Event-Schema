@@ -18,13 +18,20 @@ export function createId(prefix: string, now = Date.now()): string {
     while (i >= 0 && entropy[i] === 31) entropy[i--] = 0;
     if (i >= 0) entropy[i]!++;
   }
-  let time = lastTime;
-  let head = '';
-  for (let i = 0; i < 10; i++) {
-    head = ALPHABET[time % 32] + head;
-    time = Math.floor(time / 32);
-  }
   let tail = '';
   for (const byte of entropy) tail += ALPHABET[byte];
-  return `${prefix}_${head}${tail}`;
+  return `${prefix}_${encodeTime(lastTime)}${tail}`;
+}
+
+/** Sorts before every identifier created at the given time or later, and after all earlier ones. */
+export const idBefore = (prefix: string, time: number): string => `${prefix}_${encodeTime(time)}`;
+
+function encodeTime(milliseconds: number): string {
+  let time = milliseconds;
+  let text = '';
+  for (let i = 0; i < 10; i++) {
+    text = ALPHABET[time % 32] + text;
+    time = Math.floor(time / 32);
+  }
+  return text;
 }
