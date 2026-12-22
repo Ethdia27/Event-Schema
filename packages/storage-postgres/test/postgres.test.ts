@@ -1,5 +1,11 @@
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createId } from '@eventschema/core';
-import { connectPostgres, migratePostgres } from '@eventschema/storage-postgres';
+import { connectPostgres, MIGRATIONS, migratePostgres } from '@eventschema/storage-postgres';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestRegistry, objectSchema, type TestRegistry } from '../../../tests/support/registry.js';
 import { describeStore } from '../../../tests/support/store-contract.js';
@@ -159,6 +165,39 @@ describe.runIf(SERVER)('PostgreSQL server', () => {
     await store.ping();
     expect(await store.system.listOrganisations()).toEqual([]);
     await store.close();
+    await drop();
+  });
+
+  it('upgrades a database that holds approvals from an earlier release', async () => {
+    const { connectionString, drop } = await createServerDatabase(SERVER!);
+    const earlier = await mkdtemp(join(tmpdir(), 'migrations-'));
+    await cp(MIGRATIONS, earlier, { recursive: true });
+    const journal = JSON.parse(await readFile(join(earlier, 'meta/_journal.json'), 'utf8'));
+    journal.entries = journal.entries.slice(0, 2);
+    await writeFile(join(earlier, 'meta/_journal.json'), JSON.stringify(journal));
+    const client = new pg.Client({ connectionString });
+    await client.connect();
+    await migrate(drizzle(client), { migrationsFolder: earlier });
+    await client.query(`
+      SELECT set_config('app.org_id', 'org_1', false);
+      INSERT INTO organisations (id, slug, name, settings, created_at) VALUES ('org_1', 'acme', 'Acme', '{}', now());
+      INSERT INTO projects (org_id, id, slug, name, description, created_at) VALUES ('org_1', 'prj_1', 'default', 'Default', '', now());
+      INSERT INTO namespaces (org_id, id, project_id, name, description, created_at) VALUES ('org_1', 'nsp_1', 'prj_1', 'default', '', now());
+      INSERT INTO events (org_id, id, namespace, name, created_at) VALUES ('org_1', 'evt_1', 'default', 'a.b', now());
+      INSERT INTO schemas (org_id, id, namespace, name, format, description, compatibility_policy, tags, metadata, status, created_by, created_at, updated_at)
+        VALUES ('org_1', 'sch_1', 'default', 'a.b', 'avro', '', 'FULL', '{}', '{}', 'active', 'x', now(), now());
+      INSERT INTO schema_versions (org_id, id, schema_id, version, state, source, format_options, fingerprint, changelog, created_by, created_at)
+        VALUES ('org_1', 'ver_1', 'sch_1', 1, 'pending_approval', '"string"', '{}', 'f', '', 'x', now());
+      INSERT INTO approvals (org_id, id, schema_id, version, state, reasons, requested_by, requested_at)
+        VALUES ('org_1', 'apr_1', 'sch_1', 1, 'pending', '{}', 'key_1', now());
+      SELECT set_config('app.org_id', '', false);`);
+    await migratePostgres({ connectionString });
+    await client.query(`SELECT set_config('app.org_id', 'org_1', false)`);
+    expect((await client.query('SELECT requester_id FROM approvals')).rows).toEqual([
+      { requester_id: 'key_1' },
+    ]);
+    await client.end();
+    await rm(earlier, { recursive: true });
     await drop();
   });
 

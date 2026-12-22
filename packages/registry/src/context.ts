@@ -1,6 +1,7 @@
 import type { CompatibilityEngine } from '@eventschema/compatibility';
 import {
   type Actor,
+  type AuditAction,
   createId,
   EventSchemaError,
   type JsonValue,
@@ -98,7 +99,7 @@ export abstract class UseCases {
 
   protected async audit(
     session: StoreSession,
-    action: string,
+    action: AuditAction,
     target: { type: string; id: string; name: string },
     details: JsonValue = {},
   ): Promise<void> {

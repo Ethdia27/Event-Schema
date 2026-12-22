@@ -112,6 +112,9 @@ export interface Inspection {
   entries: SourceEntry[];
 }
 
+/** A record about a schema, with the name of that schema. */
+export type Named<T> = T & { schema: Pick<SchemaRecord, 'namespace' | 'name' | 'status'> };
+
 /** A schema can be named by id, by event name, or by `namespace/event`. */
 export type SchemaIdentifier = string;
 
@@ -400,7 +403,8 @@ export class SchemaUseCases extends UseCases {
         version: number,
         state: 'pending',
         reasons,
-        requestedBy: this.context.actor.id,
+        requesterId: this.context.actor.id,
+        requestedBy: this.context.actor.name,
         requestedAt: now,
         decidedBy: null,
         decidedAt: null,
@@ -686,7 +690,7 @@ export class SchemaUseCases extends UseCases {
   async checks(
     identifier: SchemaIdentifier | null,
     query: PageQuery & { compatible?: boolean } = {},
-  ): Promise<Page<CompatibilityCheckRecord>> {
+  ): Promise<Page<Named<CompatibilityCheckRecord>>> {
     this.require('read');
     const limit = pageSize(query.limit);
     return this.transaction(async (session) => {
@@ -700,7 +704,10 @@ export class SchemaUseCases extends UseCases {
         limit: limit + 1,
         ...(query.cursor ? { after: decodeCursor(query.cursor) as string } : {}),
       });
-      return toPage(rows, limit, (row) => row.id);
+      return this.#withSchemas(
+        session,
+        toPage(rows, limit, (row) => row.id),
+      );
     });
   }
 
@@ -708,7 +715,7 @@ export class SchemaUseCases extends UseCases {
 
   async approvals(
     query: PageQuery & { state?: ApprovalRecord['state'] } = {},
-  ): Promise<Page<ApprovalRecord & { schema: { namespace: string; name: string } }>> {
+  ): Promise<Page<Named<ApprovalRecord>>> {
     this.require('read');
     const limit = pageSize(query.limit);
     return this.transaction(async (session) => {
@@ -718,22 +725,29 @@ export class SchemaUseCases extends UseCases {
         limit: limit + 1,
         ...(query.cursor ? { after: decodeCursor(query.cursor) as string } : {}),
       });
-      const page = toPage(rows, limit, (row) => row.id);
-      const ids = [...new Set(page.data.map((a) => a.schemaId))];
-      const schemas = new Map(
-        (ids.length > 0 ? await session.schemas.list({ where: { id: ids } }) : []).map((s) => [s.id, s]),
+      return this.#withSchemas(
+        session,
+        toPage(rows, limit, (row) => row.id),
       );
-      return {
-        ...page,
-        data: page.data.map((a) => ({
-          ...a,
-          schema: {
-            namespace: schemas.get(a.schemaId)?.namespace ?? '',
-            name: schemas.get(a.schemaId)?.name ?? '',
-          },
-        })),
-      };
     });
+  }
+
+  /** Adds the names, so that a list can be read without loading each schema. */
+  async #withSchemas<T extends { schemaId: string }>(
+    session: StoreSession,
+    page: Page<T>,
+  ): Promise<Page<Named<T>>> {
+    const ids = [...new Set(page.data.map((row) => row.schemaId))];
+    const schemas = new Map(
+      (ids.length > 0 ? await session.schemas.list({ where: { id: ids } }) : []).map((s) => [s.id, s]),
+    );
+    return {
+      ...page,
+      data: page.data.map((row) => {
+        const { namespace = '', name = '', status = 'deleted' } = schemas.get(row.schemaId) ?? {};
+        return { ...row, schema: { namespace, name, status } };
+      }),
+    };
   }
 
   async decide(
@@ -754,7 +768,7 @@ export class SchemaUseCases extends UseCases {
         throw new EventSchemaError('INVALID_STATE', `The request was already ${approval.state}`);
       const { settings } = await session.organisation();
       if (decision === 'approve') {
-        if (approval.requestedBy === this.context.actor.id && !settings.allowSelfApproval) {
+        if (approval.requesterId === this.context.actor.id && !settings.allowSelfApproval) {
           throw new EventSchemaError('FORBIDDEN', 'You cannot approve your own submission');
         }
         if (schema.latestVersion !== null && schema.latestVersion > approval.version) {
@@ -771,7 +785,7 @@ export class SchemaUseCases extends UseCases {
       const approved = decision === 'approve';
       await session.approvals.update(approvalId, {
         state: approved ? 'approved' : 'rejected',
-        decidedBy: this.context.actor.id,
+        decidedBy: this.context.actor.name,
         decidedAt: now,
         comment: comment ?? null,
       });

@@ -55,6 +55,7 @@ const requireOwner = define({
   title: 'Owner required',
   description: 'Every event must have an owner.',
   stages: REGISTRATION,
+  example: {},
   parseConfig: () => ({}),
   evaluate: (_config, { schema }) =>
     schema.owner?.trim()
@@ -73,6 +74,7 @@ const requireDescription = define({
   title: 'Description required',
   description: 'Every schema must have a description of at least `minLength` characters.',
   stages: REGISTRATION,
+  example: { minLength: 20 },
   parseConfig: (config) => ({ minLength: read(config, 'minLength', isCount, 'a whole number', 1) }),
   evaluate({ minLength }, { schema }) {
     const length = schema.description.trim().length;
@@ -95,6 +97,7 @@ const naming = define({
   title: 'Naming convention',
   description: 'Names must follow a `style` or match a `pattern`. `target` is event, namespace or field.',
   stages: ['schema.register', 'version.submit'],
+  example: { target: 'event', style: 'dot.case' },
   parseConfig(config, { regExp }) {
     const target = read(config, 'target', isString, 'event, namespace or field', 'event');
     if (!['event', 'namespace', 'field'].includes(target))
@@ -144,6 +147,7 @@ const requiredMetadata = define({
   title: 'Schema metadata required',
   description: 'The schema record must have all metadata keys in `keys`.',
   stages: REGISTRATION,
+  example: { keys: ['cost_center'] },
   parseConfig: (config) => ({ keys: read(config, 'keys', isStrings, 'a list of metadata keys') }),
   evaluate: ({ keys }, { schema }) =>
     keys
@@ -164,6 +168,7 @@ const requiredFields = define({
   description:
     'The payload must declare every field in `fields` as required, for example an event id or a timestamp.',
   stages: ['version.submit'],
+  example: { fields: ['event_id'] },
   parseConfig: (config) => ({ fields: read(config, 'fields', isStrings, 'a list of field paths') }),
   evaluate({ fields }, { model }) {
     if (!model) return [];
@@ -191,6 +196,7 @@ const breakingChanges = define({
   description:
     'Versions that do not satisfy the compatibility policy of the schema need attention. Usually enforced with `require_approval`.',
   stages: ['version.submit'],
+  example: {},
   parseConfig: () => ({}),
   evaluate(_config, { compatibility }) {
     if (!compatibility || compatibility.compatible) return [];
@@ -213,6 +219,7 @@ const deprecationPlan = define({
   description:
     'A deprecated version needs a migration plan and, optionally, a replacement version and a minimum notice period in days.',
   stages: ['version.deprecate'],
+  example: { requireReplacement: true, minNoticeDays: 30 },
   parseConfig: (config) => ({
     requireReplacement: read(config, 'requireReplacement', isBoolean, 'true or false', false),
     minNoticeDays: read(config, 'minNoticeDays', isCount, 'a whole number', 0),
@@ -259,6 +266,7 @@ const prohibitedVersions = define({
   description:
     'Services in environments of the given kinds must not use versions in the given states or listed under `versions`.',
   stages: ['dependency.declare'],
+  example: { environmentKinds: ['production'], states: ['deprecated'] },
   parseConfig(config) {
     const versions = config.versions ?? {};
     const valid =
@@ -296,6 +304,7 @@ const fieldDocumentation = define({
   title: 'Field documentation',
   description: 'At least the share `minCoverage` of all fields must have a description.',
   stages: ['version.submit'],
+  example: { minCoverage: 0.8 },
   parseConfig: (config) => ({ minCoverage: read(config, 'minCoverage', isRatio, 'a number from 0 to 1', 1) }),
   evaluate({ minCoverage }, { model }) {
     const fields = model ? listFields(model) : [];
@@ -320,6 +329,7 @@ const allowedFormats = define({
   title: 'Allowed formats',
   description: 'Schemas must use one of the formats in `formats`.',
   stages: ['schema.register'],
+  example: { formats: ['json-schema', 'avro'] },
   parseConfig: (config) => ({ formats: read(config, 'formats', isStrings, 'a list of formats') }),
   evaluate: ({ formats }, { schema }) =>
     formats.includes(schema.format)
@@ -339,6 +349,15 @@ const custom = define({
   description:
     'An expression over the subject (`schema`, `version`, `fields`, `compatibility`, `deprecation`, `dependency`) that must hold.',
   stages: GOVERNANCE_STAGES,
+  example: {
+    message: 'Core events must use FULL_TRANSITIVE compatibility.',
+    expression: {
+      any: [
+        { not: { path: 'schema.tags', op: 'contains', value: 'core' } },
+        { path: 'schema.compatibilityPolicy', op: 'eq', value: 'FULL_TRANSITIVE' },
+      ],
+    },
+  },
   parseConfig(
     config,
     { regExp },

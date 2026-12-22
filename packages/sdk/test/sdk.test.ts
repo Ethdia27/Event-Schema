@@ -87,6 +87,14 @@ describe('EventSchemaClient', () => {
     expect((await client.services.graph({ include: ['environment'] })).nodes.length).toBeGreaterThan(3);
     expect((await client.services.insights()).unregisteredEvents.total).toBe(0);
     expect(await client.services.usageHistory({ service: 'checkout' })).toHaveLength(2);
+    expect(await client.services.usageByDay({ service: 'checkout' })).toMatchObject([
+      { role: 'consumer', messageCount: 3, errorCount: 1 },
+      { role: 'producer', messageCount: 5 },
+    ]);
+    expect(await client.services.usageTotals({ service: 'checkout' })).toMatchObject([
+      { service: 'checkout', role: 'consumer' },
+      { service: 'checkout', role: 'producer', event: 'order.created' },
+    ]);
     await client.services.withdraw('billing', 'production', { event: 'order.created', role: 'consumer' });
     await client.services.delete('billing');
     expect((await client.services.list()).data).toHaveLength(1);
@@ -147,6 +155,9 @@ describe('RemoteValidator', () => {
     expect(fetchSpy.mock.calls.length).toBe(before);
     await validator.close();
     const { id } = await client.schemas.get('order.created');
+    expect(await client.organisation.validationByDay({ schemaId: id })).toMatchObject(
+      expect.arrayContaining([expect.objectContaining({ outcome: 'invalid_payload', count: 1 })]),
+    );
     expect(await client.organisation.validationHistory({ schemaId: id })).toMatchObject(
       expect.arrayContaining([
         expect.objectContaining({ outcome: 'valid', count: 100 }),

@@ -21,7 +21,8 @@ import {
 } from '@eventschema/core';
 import { decodeCursor, notFound, type PageQuery, pageSize, toPage, UseCases } from './context.js';
 import { createSecret, hashSecret } from './secrets.js';
-import type { StoreSession } from './store.js';
+import { assertHistorySize, MAX_HISTORY_ROWS } from './services.js';
+import type { StoreSession, ValidationByDay, ValidationFilter } from './store.js';
 
 const DAY = 86_400_000;
 
@@ -339,12 +340,25 @@ export class OrganisationUseCases extends UseCases {
     });
   }
 
-  async validationHistory(query: { since?: string; schemaId?: string } = {}): Promise<ValidationBucket[]> {
+  /** Hourly counts for the last 7 days unless `since` is given. For charts, prefer the sums per day. */
+  async validationHistory(query: Partial<ValidationFilter> = {}): Promise<ValidationBucket[]> {
     this.require('read');
-    const since = query.since ?? new Date(this.engines.now().getTime() - 7 * DAY).toISOString();
-    return this.transaction((session) =>
-      session.validationHistory({ since, ...(query.schemaId ? { schemaId: query.schemaId } : {}) }),
+    const rows = await this.transaction((session) =>
+      session.validationHistory({ ...this.#lastWeek(query), limit: MAX_HISTORY_ROWS + 1 }),
     );
+    assertHistorySize(rows.length, 'one schema');
+    return rows;
+  }
+  /** Validations per UTC day and outcome. */
+  async validationByDay(query: Partial<ValidationFilter> = {}): Promise<ValidationByDay[]> {
+    this.require('read');
+    return this.transaction((session) => session.validationByDay(this.#lastWeek(query)));
+  }
+  #lastWeek({ since, schemaId }: Partial<ValidationFilter>): ValidationFilter {
+    return {
+      since: since ?? new Date(this.engines.now().getTime() - 7 * DAY).toISOString(),
+      ...(schemaId ? { schemaId } : {}),
+    };
   }
 }
 

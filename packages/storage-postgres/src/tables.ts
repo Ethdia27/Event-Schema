@@ -242,6 +242,7 @@ export const approvals = pgTable(
     version: integer('version').notNull(),
     state: text('state').$type<'pending' | 'approved' | 'rejected'>().notNull(),
     reasons: text('reasons').array().notNull(),
+    requesterId: text('requester_id').notNull(),
     requestedBy: text('requested_by').notNull(),
     requestedAt: time('requested_at').notNull(),
     decidedBy: text('decided_by'),

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "shipment.delivered",
+  "description": "The carrier confirmed the delivery.",
+  "type": "object",
+  "properties": {
+    "shipment_id": { "type": "string" },
+    "delivered_at": { "type": "string", "format": "date-time" },
+    "signed_by": { "type": ["string", "null"] }
+  },
+  "required": ["shipment_id", "delivered_at"]
+}

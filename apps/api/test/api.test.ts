@@ -1,3 +1,7 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type Api, createApi } from '../../../tests/support/api.js';
 import { objectSchema } from '../../../tests/support/registry.js';
@@ -429,5 +433,39 @@ describe('organisation', () => {
     expect(
       (await api.admin('GET', `/v1/audit-log?limit=3&cursor=${audit.nextCursor}`)).body.data,
     ).toHaveLength(3);
+  });
+});
+
+describe('dashboard files', () => {
+  it('serves pages, and lets browsers keep only files whose name changes with their content', async () => {
+    // A folder of that name above the dashboard must not make a difference.
+    const folder = join(mkdtempSync(join(tmpdir(), 'dashboard-')), 'assets', 'dashboard');
+    mkdirSync(join(folder, 'assets'), { recursive: true });
+    writeFileSync(join(folder, 'index.html'), '<title>Dashboard</title>');
+    writeFileSync(join(folder, 'assets', 'main-abc.js'), 'export {}');
+    writeFileSync(join(folder, 'assets', 'main-abc.js.gz'), gzipSync('export {}'));
+    const { app } = await createApi({ dashboardDir: folder });
+    const get = (url: string, headers: Record<string, string> = { accept: 'text/html' }) =>
+      app.inject({ method: 'GET', url, headers });
+
+    for (const url of ['/', '/index.html', '/events/commerce/order.created?tab=usage']) {
+      const page = await get(url);
+      expect(page.body, url).toBe('<title>Dashboard</title>');
+      expect(page.headers['cache-control'], url).toBe('no-cache');
+    }
+    const script = await get('/assets/main-abc.js');
+    expect(script.body).toBe('export {}');
+    expect(script.headers['cache-control']).toBe('public, max-age=31536000, immutable');
+    const compressed = await get('/assets/main-abc.js', { 'accept-encoding': 'gzip' });
+    expect(compressed.headers['content-encoding']).toBe('gzip');
+    for (const url of ['/assets/main-old.js', '/v1/nothing', '/../package.json', '/%2e%2e/package.json'])
+      expect((await get(url, { accept: 'application/json' })).statusCode, url).toBe(404);
+    expect((await get('/assets/main-old.js')).statusCode).toBe(404);
+    expect((await get('/v1/nothing')).statusCode).toBe(404);
+    await app.close();
+  });
+
+  it('does not start without the dashboard it was told to serve', async () => {
+    await expect(createApi({ dashboardDir: '/nowhere' })).rejects.toThrow('no dashboard in /nowhere');
   });
 });

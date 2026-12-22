@@ -255,6 +255,7 @@ export const Approval = named(
     version: z.int(),
     state: z.enum(['pending', 'approved', 'rejected']),
     reasons: z.array(z.string()),
+    requesterId: z.string(),
     requestedBy: z.string(),
     requestedAt: Time,
     decidedBy: z.string().nullable(),
@@ -262,10 +263,12 @@ export const Approval = named(
     comment: z.string().nullable(),
   }),
 );
-export const ApprovalPage = page(
-  'ApprovalPage',
-  Approval.extend({ schema: z.object({ namespace: z.string(), name: z.string() }) }),
-);
+const SchemaName = z.object({
+  namespace: z.string(),
+  name: z.string(),
+  status: z.enum(['active', 'deprecated', 'deleted']),
+});
+export const ApprovalPage = page('ApprovalPage', Approval.extend({ schema: SchemaName }));
 export const Submission = named(
   'Submission',
   z.object({
@@ -304,7 +307,7 @@ export const Check = named(
 );
 export const SchemaPage = page('SchemaPage', Schema);
 export const VersionPage = page('SchemaVersionPage', Version);
-export const CheckPage = page('CompatibilityCheckPage', Check);
+export const CheckPage = page('CompatibilityCheckPage', Check.extend({ schema: SchemaName }));
 
 const Text = z.string().max(10_000);
 const Label = z.string().min(1).max(200);
@@ -507,6 +510,44 @@ export const UsageReceipt = named(
   'UsageReceipt',
   z.object({ accepted: z.int(), rejected: z.array(z.object({ index: z.int(), reason: z.string() })) }),
 );
+const Day = z.string().describe('In UTC, for example 2026-03-01.');
+export const UsageByDay = named(
+  'UsageByDay',
+  z.object({
+    data: z.array(
+      z.object({
+        day: Day,
+        role: DependencyRole,
+        messageCount: z.int(),
+        errorCount: z.int(),
+      }),
+    ),
+  }),
+);
+export const UsageTotals = named(
+  'UsageTotals',
+  z.object({
+    data: z.array(
+      z.object({
+        serviceId: z.string(),
+        service: z.string(),
+        namespace: z.string(),
+        event: z.string(),
+        role: DependencyRole,
+        environment: z.string(),
+        version: z.int().nullable(),
+        messageCount: z.int(),
+        errorCount: z.int(),
+        lastBucket: Time.describe('The last hour with messages.'),
+      }),
+    ),
+  }),
+);
+export const UsageQuery = z.object({
+  event: z.string().optional(),
+  service: z.string().optional(),
+  since: z.iso.datetime().optional().describe('Defaults to 7 days ago.'),
+});
 export const UsageHistory = named(
   'UsageHistory',
   z.object({
@@ -789,6 +830,14 @@ export const ValidationReportBody = z.object({
     )
     .max(1000),
 });
+export const ValidationByDay = named(
+  'ValidationByDay',
+  z.object({ data: z.array(z.object({ day: Day, outcome: Outcome, count: z.int() })) }),
+);
+export const ValidationHistoryQuery = z.object({
+  since: z.iso.datetime().optional().describe('Defaults to 7 days ago.'),
+  schemaId: z.string().optional(),
+});
 export const ValidationHistory = named(
   'ValidationHistory',
   z.object({
@@ -857,6 +906,7 @@ export const PolicyType = z.object({
   title: z.string(),
   description: z.string(),
   stages: z.array(z.string()),
+  example: JsonObject.describe('A configuration that works, to start from.'),
 });
 export const Member = named(
   'Member',

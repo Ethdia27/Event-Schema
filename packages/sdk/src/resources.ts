@@ -36,6 +36,7 @@ import type {
   EventDetail,
   ImpactQuery,
   Inspection,
+  Named,
   OverviewReport,
   Permission,
   PolicyInput,
@@ -46,8 +47,12 @@ import type {
   SubmissionResult,
   SubmitInput,
   UpdateInput,
+  UsageByDay,
+  UsageQuery,
   UsageReceipt,
   UsageReport,
+  UsageTotal,
+  ValidationByDay,
   VersionDetail,
 } from '@eventschema/registry';
 import type { HttpClient, Query } from './http.js';
@@ -183,7 +188,7 @@ export class Schemas {
   checks(
     schema: string | null,
     query: PageOptions & { compatible?: boolean } = {},
-  ): Promise<Page<CompatibilityCheckRecord>> {
+  ): Promise<Page<Named<CompatibilityCheckRecord>>> {
     return this.#http.request(
       'GET',
       schema === null ? '/compatibility-checks' : `/schemas/${id(schema)}/checks`,
@@ -202,7 +207,7 @@ export class Schemas {
 
   approvals(
     query: PageOptions & { state?: ApprovalRecord['state'] } = {},
-  ): Promise<Page<ApprovalRecord & { schema: { namespace: string; name: string } }>> {
+  ): Promise<Page<Named<ApprovalRecord>>> {
     return this.#http.request('GET', '/approvals', { query: asQuery(query) });
   }
   decide(approvalId: string, decision: 'approve' | 'reject', comment?: string): Promise<SchemaVersionRecord> {
@@ -341,9 +346,22 @@ export class Services {
   reportUsage(report: UsageReport): Promise<UsageReceipt> {
     return this.#http.request('POST', '/usage', { body: report });
   }
-  async usageHistory(
-    query: { event?: string; service?: string; since?: string } = {},
-  ): Promise<Array<UsageBucket & { service: string }>> {
+  /** Messages per UTC day and role, for the last 7 days unless `since` is given. */
+  async usageByDay(query: UsageQuery = {}): Promise<UsageByDay[]> {
+    return (
+      await this.#http.request<Awaited<Listed<UsageByDay>>>('GET', '/usage/daily', { query: asQuery(query) })
+    ).data;
+  }
+  /** Messages per service, event, role, environment and version. */
+  async usageTotals(query: UsageQuery = {}): Promise<Array<UsageTotal & { service: string }>> {
+    return (
+      await this.#http.request<Awaited<Listed<UsageTotal & { service: string }>>>('GET', '/usage/totals', {
+        query: asQuery(query),
+      })
+    ).data;
+  }
+  /** Every hourly record. Narrow it down by event, service or time: long histories are refused. */
+  async usageHistory(query: UsageQuery = {}): Promise<Array<UsageBucket & { service: string }>> {
     return (
       await this.#http.request<Awaited<Listed<UsageBucket & { service: string }>>>('GET', '/usage', {
         query: asQuery(query),
@@ -447,6 +465,15 @@ export class Organisations {
   ): Promise<void> {
     return this.#http.request('POST', '/validation-reports', { body: { items } });
   }
+  /** Validations per UTC day and outcome, for the last 7 days unless `since` is given. */
+  async validationByDay(query: { since?: string; schemaId?: string } = {}): Promise<ValidationByDay[]> {
+    return (
+      await this.#http.request<Awaited<Listed<ValidationByDay>>>('GET', '/validation-history/daily', {
+        query: asQuery(query),
+      })
+    ).data;
+  }
+  /** Every hourly record. Narrow it down by schema or time: long histories are refused. */
   async validationHistory(query: { since?: string; schemaId?: string } = {}): Promise<ValidationBucket[]> {
     return (
       await this.#http.request<Awaited<Listed<ValidationBucket>>>('GET', '/validation-history', {

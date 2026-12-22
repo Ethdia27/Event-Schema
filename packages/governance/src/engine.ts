@@ -35,12 +35,13 @@ export class GovernanceEngine {
     return this;
   }
 
-  listPolicyTypes(): Array<Pick<PolicyType, 'id' | 'title' | 'description' | 'stages'>> {
-    return [...this.#types.values()].map(({ id, title, description, stages }) => ({
+  listPolicyTypes(): Array<Pick<PolicyType, 'id' | 'title' | 'description' | 'stages' | 'example'>> {
+    return [...this.#types.values()].map(({ id, title, description, stages, example }) => ({
       id,
       title,
       description,
       stages,
+      example,
     }));
   }
 

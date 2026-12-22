@@ -292,6 +292,56 @@ export function describeStore(name: string, open: () => Promise<RegistryStore>):
         expect(
           await s.usageHistory({ since: '2026-03-01T00:00:00.000Z', namespace: 'default', event: 'c.d' }),
         ).toEqual([]);
+        expect(await s.usageHistory({ since: '2026-03-01T00:00:00.000Z', limit: 1 })).toHaveLength(1);
+      });
+    });
+
+    it('sums usage per day and per dependency', async () => {
+      await store.transaction(org, async (s) => {
+        const serviceId = (await s.services.insert(service('billing'))).id;
+        const count = (
+          at: string,
+          role: 'producer' | 'consumer',
+          version: number | null,
+          messageCount: number,
+        ) => ({
+          serviceId,
+          namespace: 'default',
+          event: 'a.b',
+          role,
+          environment: 'production',
+          version,
+          messageCount,
+          errorCount: 1,
+          at,
+        });
+        await s.recordUsage([
+          count('2026-03-01T23:59:00.000Z', 'consumer', 1, 10),
+          count('2026-03-02T00:00:00.000Z', 'consumer', 1, 20),
+          count('2026-03-02T05:00:00.000Z', 'consumer', null, 5),
+          count('2026-03-02T05:00:00.000Z', 'producer', 1, 3_000_000_000),
+        ]);
+        const since = '2026-03-01T12:00:00.000Z';
+        expect(await s.usageByDay({ since })).toEqual([
+          { day: '2026-03-01', role: 'consumer', messageCount: 10, errorCount: 1 },
+          { day: '2026-03-02', role: 'consumer', messageCount: 25, errorCount: 2 },
+          { day: '2026-03-02', role: 'producer', messageCount: 3_000_000_000, errorCount: 1 },
+        ]);
+        const totals = await s.usageTotals({ since, serviceId });
+        expect(totals).toHaveLength(3);
+        expect(totals.find((t) => t.role === 'consumer' && t.version === 1)).toEqual({
+          serviceId,
+          namespace: 'default',
+          event: 'a.b',
+          role: 'consumer',
+          environment: 'production',
+          version: 1,
+          messageCount: 30,
+          errorCount: 2,
+          lastBucket: '2026-03-02T00:00:00.000Z',
+        });
+        expect(await s.usageByDay({ since: '2026-03-02T06:00:00.000Z' })).toEqual([]);
+        expect(await s.usageTotals({ since, namespace: 'default', event: 'c.d' })).toEqual([]);
       });
     });
 
@@ -311,6 +361,19 @@ export function describeStore(name: string, open: () => Promise<RegistryStore>):
         expect(await s.validationHistory({ since: '2026-03-01T10:59:00.000Z', schemaId: schema.id })).toEqual(
           [{ ...row, bucket: '2026-03-01T10:00:00.000Z', count: 5 }],
         );
+        await s.recordValidation([
+          { ...row, bucket: '2026-03-01T23:59:59.999Z', count: 10 },
+          { ...row, bucket: '2026-03-02T00:00:00.000Z', count: 20 },
+          { ...row, bucket: '2026-03-02T00:00:00.000Z', outcome: 'invalid_payload', count: 1 },
+        ]);
+        const since = '2026-03-01T00:00:00.000Z';
+        expect(await s.validationByDay({ since, schemaId: schema.id })).toEqual([
+          { day: '2026-03-01', outcome: 'valid', count: 15 },
+          { day: '2026-03-02', outcome: 'invalid_payload', count: 1 },
+          { day: '2026-03-02', outcome: 'valid', count: 20 },
+        ]);
+        expect(await s.validationByDay({ since, schemaId: 'sch_other' })).toEqual([]);
+        expect(await s.validationHistory({ since, limit: 2 })).toHaveLength(2);
       });
       await expect(store.transaction(org, (s) => s.purgeSchema(schema.id))).rejects.toMatchObject({
         code: 'INVALID_STATE',
@@ -376,6 +439,9 @@ export function describeStore(name: string, open: () => Promise<RegistryStore>):
         expect(await s.versions.count({ schemaId: schema.id })).toBe(0);
         expect(await s.observations.list()).toEqual([]);
         expect(await s.usageHistory({ since: '2026-01-01T00:00:00.000Z' })).toEqual([]);
+        expect(await s.usageByDay({ since: '2026-01-01T00:00:00.000Z' })).toEqual([]);
+        expect(await s.usageTotals({ since: '2026-01-01T00:00:00.000Z' })).toEqual([]);
+        expect(await s.validationByDay({ since: '2026-01-01T00:00:00.000Z' })).toEqual([]);
         expect(await s.validationHistory({ since: '2026-01-01T00:00:00.000Z' })).toEqual([]);
         // The same name is free in another organisation.
         await s.schemas.insert(schemaRecord('a.b'));

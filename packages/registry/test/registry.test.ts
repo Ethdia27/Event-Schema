@@ -1,5 +1,11 @@
 import type { EventSchemaError } from '@eventschema/core';
-import { MemoryStore, PERMISSIONS, Registry, ROLE_PERMISSIONS } from '@eventschema/registry';
+import {
+  MAX_HISTORY_ROWS,
+  MemoryStore,
+  PERMISSIONS,
+  Registry,
+  ROLE_PERMISSIONS,
+} from '@eventschema/registry';
 import { EventValidator } from '@eventschema/validation';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestRegistry, objectSchema, type TestRegistry } from '../../../tests/support/registry.js';
@@ -65,7 +71,9 @@ describe('registration', () => {
     expect(JSON.stringify((error as EventSchemaError).details)).toContain('customer');
     expect((await r.schemas.versions('order.created')).data).toHaveLength(1);
     const checks = await r.schemas.checks('order.created', { compatible: false });
-    expect(checks.data).toMatchObject([{ version: null, status: 'incompatible', against: [1] }]);
+    expect(checks.data).toMatchObject([
+      { version: null, status: 'incompatible', against: [1], schema: { name: 'order.created' } },
+    ]);
     expect((await r.organisation.auditLog({ action: 'version.refused' })).data).toHaveLength(1);
     expect((await r.organisation.overview()).compatibilityViolations).toBe(1);
   });
@@ -173,7 +181,7 @@ describe('approval', () => {
     expect(submitted).toMatchObject({
       version: { version: 2, state: 'pending_approval' },
       schema: { latestVersion: 1 },
-      approval: { state: 'pending' },
+      approval: { state: 'pending', requestedBy: 'dev', requesterId: 'usr_dev' },
     });
     expect(submitted.approval!.reasons[0]).toContain('breaking-review');
     // A pending version must not be usable for validation.
@@ -184,6 +192,9 @@ describe('approval', () => {
     await expect(r.as('maintainer', 'dev').schemas.decide(id, 'approve')).rejects.toThrow('your own');
     const approved = await r.as('maintainer', 'lead').schemas.decide(id, 'approve', 'ok');
     expect(approved).toMatchObject({ state: 'published', version: 2 });
+    expect((await r.schemas.approvals()).data).toMatchObject([
+      { state: 'approved', requestedBy: 'dev', decidedBy: 'lead', schema: { name: 'order.created' } },
+    ]);
     expect((await r.schemas.get('order.created')).latestVersion).toBe(2);
     await expect(r.as('maintainer', 'lead').schemas.decide(id, 'reject')).rejects.toMatchObject({
       code: 'INVALID_STATE',
@@ -501,6 +512,36 @@ describe('services and evidence', () => {
       ['billing', '10', 4],
       ['billing', '11', 8],
     ]);
+  });
+
+  it('refuses to list a history that is too long, and still sums it up', async () => {
+    const store = new MemoryStore();
+    const r = await createTestRegistry({ store });
+    await r.services.save({ name: 'billing' });
+    const { id: serviceId } = await r.services.get('billing');
+    const start = Date.parse('2026-02-01T00:00:00.000Z');
+    await store.transaction(r.organisationId, (session) =>
+      session.recordUsage(
+        Array.from({ length: MAX_HISTORY_ROWS + 1 }, (_, index) => ({
+          serviceId,
+          namespace: 'default',
+          event: `event.${index % 100}`,
+          role: 'consumer' as const,
+          environment: 'production',
+          version: null,
+          messageCount: 2,
+          errorCount: 0,
+          at: new Date(start + Math.floor(index / 100) * 3_600_000).toISOString(),
+        })),
+      ),
+    );
+    const since = '2026-02-01T00:00:00.000Z';
+    await expect(r.services.usageHistory({ since })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    expect(await r.services.usageHistory({ since, event: 'event.7' })).toHaveLength(100);
+    expect(await r.services.usageTotals({ since })).toHaveLength(100);
+    const days = await r.services.usageByDay({ since });
+    expect(days[0]).toEqual({ day: '2026-02-01', role: 'consumer', messageCount: 4800, errorCount: 0 });
+    expect(days.reduce((sum, d) => sum + d.messageCount, 0)).toBe(2 * (MAX_HISTORY_ROWS + 1));
   });
 });
 

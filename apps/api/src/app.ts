@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { join, resolve, sep } from 'node:path';
 import { CodeGenerator } from '@eventschema/codegen';
 import { deepEqual, EventSchemaError, type JsonValue } from '@eventschema/core';
 import type { Registry } from '@eventschema/registry';
@@ -163,12 +164,31 @@ export async function buildApp(options: AppOptions): Promise<App> {
   app.get('/openapi.json', { schema: { hide: true } }, async () => app.swagger());
 
   const { dashboardDir } = options;
-  const hasDashboard = dashboardDir !== undefined && existsSync(dashboardDir);
-  if (hasDashboard) await app.register(fastifyStatic, { root: dashboardDir, wildcard: false });
+  if (dashboardDir !== undefined) {
+    if (!existsSync(join(dashboardDir, 'index.html')))
+      throw new Error(`There is no dashboard in ${dashboardDir}. Build it, or leave DASHBOARD_DIR empty.`);
+    const root = resolve(dashboardDir);
+    await app.register(fastifyStatic, {
+      root,
+      wildcard: false,
+      // The build compresses its files once, instead of the server on every request.
+      preCompressed: true,
+      cacheControl: false,
+      setHeaders: (response, path) =>
+        // Files in this folder carry a hash of their content in their name.
+        response.header(
+          'cache-control',
+          path.startsWith(join(root, 'assets', sep)) ? 'public, max-age=31536000, immutable' : 'no-cache',
+        ),
+    });
+  }
   app.setNotFoundHandler((request, reply) => {
     // The dashboard handles its own addresses in the browser.
-    if (hasDashboard && request.method === 'GET' && request.headers.accept?.includes('text/html'))
-      return reply.sendFile('index.html');
+    const isPage =
+      request.method === 'GET' &&
+      request.headers.accept?.includes('text/html') &&
+      !/^\/(v1|assets)\//.test(request.url);
+    if (dashboardDir !== undefined && isPage) return reply.sendFile('index.html');
     const error = new EventSchemaError(
       'NOT_FOUND',
       `There is no ${request.method} ${request.url.split('?')[0]}`,

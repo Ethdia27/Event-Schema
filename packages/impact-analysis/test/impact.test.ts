@@ -53,6 +53,17 @@ describe('impact on known services', () => {
     expect(report.summary).toBe('Version 4 breaks 2 of 3 known consumers.');
   });
 
+  it('compares a stored version with the versions before it, not with itself', () => {
+    const stored = (version: number, schema: UniversalSchema) =>
+      analyze(schema, [consumer('old', [1]), consumer('new', [3])], { proposed: { version, schema } });
+    expect(stored(3, V3)).toMatchObject({
+      baseVersion: 2,
+      compatibility: { changes: [{ category: 'field_added', path: 'note' }] },
+    });
+    expect(stored(2, V2)).toMatchObject({ baseVersion: 1, affected: { services: ['old'] } });
+    expect(stored(1, V1)).toMatchObject({ baseVersion: null, compatibility: { checks: [] } });
+  });
+
   it('rates production higher than other environments', () => {
     const staging = { environment: 'staging', environmentKind: 'staging' as const };
     const report = analyze(V3, [consumer('a', [1], staging), consumer('b', [1])]);

@@ -19,6 +19,7 @@ import type {
   UsageBucket,
   User,
   ValidationBucket,
+  ValidationOutcome,
 } from '@eventschema/core';
 
 /** Records owned by one organisation, by collection name. */
@@ -109,6 +110,20 @@ export interface UsageIncrement {
   at: string;
 }
 
+/** Messages of one UTC day. */
+export interface UsageByDay {
+  /** `2026-03-01` */
+  day: string;
+  role: DependencyRole;
+  messageCount: number;
+  errorCount: number;
+}
+/** Messages of one service, event, role, environment and version since a point in time. */
+export interface UsageTotal extends Omit<UsageBucket, 'bucket'> {
+  /** The last hour with messages. */
+  lastBucket: string;
+}
+
 export interface UsageFilter {
   since: string;
   namespace?: string;
@@ -117,6 +132,17 @@ export interface UsageFilter {
 }
 
 export type ValidationIncrement = ValidationBucket;
+export interface ValidationFilter {
+  since: string;
+  schemaId?: string;
+}
+/** Validations of one UTC day. */
+export interface ValidationByDay {
+  /** `2026-03-01` */
+  day: string;
+  outcome: ValidationOutcome;
+  count: number;
+}
 
 /** Everything one organisation's use cases can do within a transaction. */
 export type StoreSession = { readonly [K in TableName]: Collection<Tables[K]> } & {
@@ -127,9 +153,12 @@ export type StoreSession = { readonly [K in TableName]: Collection<Tables[K]> } 
   searchSchemas(query: SchemaSearch): Promise<SchemaRecord[]>;
   /** Adds to the totals per dependency and to the hourly history. */
   recordUsage(increments: readonly UsageIncrement[]): Promise<void>;
-  usageHistory(filter: UsageFilter): Promise<UsageBucket[]>;
+  usageHistory(filter: UsageFilter & { limit?: number }): Promise<UsageBucket[]>;
+  usageByDay(filter: UsageFilter): Promise<UsageByDay[]>;
+  usageTotals(filter: UsageFilter): Promise<UsageTotal[]>;
   recordValidation(increments: readonly ValidationIncrement[]): Promise<void>;
-  validationHistory(filter: { since: string; schemaId?: string }): Promise<ValidationBucket[]>;
+  validationHistory(filter: ValidationFilter & { limit?: number }): Promise<ValidationBucket[]>;
+  validationByDay(filter: ValidationFilter): Promise<ValidationByDay[]>;
   /** Permanently removes a schema that has been marked as deleted, with everything that refers to it. */
   purgeSchema(id: string): Promise<void>;
   users(ids: readonly string[]): Promise<User[]>;

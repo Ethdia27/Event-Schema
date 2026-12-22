@@ -18,6 +18,7 @@ import {
   UNIQUE,
   type UsageFilter,
   type UsageIncrement,
+  type ValidationFilter,
   type ValidationIncrement,
   type Where,
 } from '@eventschema/registry';
@@ -270,6 +271,30 @@ function createSession(tx: Transaction, organisationId: string): StoreSession {
     (Object.keys(TABLES) as TableName[]).map((name) => [name, createCollection(tx, organisationId, name)]),
   ) as unknown as { [K in TableName]: Collection<Tables[K]> };
   const { schemas, organisations, usageHourly, validationHourly, observations } = t;
+  const usageWhere = ({ since, namespace, event, serviceId }: UsageFilter) =>
+    and(
+      eq(usageHourly.orgId, organisationId),
+      gte(usageHourly.bucket, hourOf(since)),
+      namespace === undefined ? undefined : eq(usageHourly.namespace, namespace),
+      event === undefined ? undefined : eq(usageHourly.event, event),
+      serviceId === undefined ? undefined : eq(usageHourly.serviceId, serviceId),
+    );
+  const validationWhere = ({ since, schemaId }: ValidationFilter) =>
+    and(
+      eq(validationHourly.orgId, organisationId),
+      gte(validationHourly.bucket, hourOf(since)),
+      schemaId === undefined ? undefined : eq(validationHourly.schemaId, schemaId),
+    );
+  const dayOf = (bucket: typeof usageHourly.bucket | typeof validationHourly.bucket) =>
+    sql<string>`to_char(${bucket} AT TIME ZONE 'UTC', 'YYYY-MM-DD')`;
+  const dependencyOf = (table: typeof usageHourly) => [
+    table.serviceId,
+    table.namespace,
+    table.event,
+    table.role,
+    table.environment,
+    table.version,
+  ];
 
   return {
     ...collections,
@@ -398,29 +423,45 @@ function createSession(tx: Transaction, organisationId: string): StoreSession {
           });
       }
     },
-    async usageHistory({ since, namespace, event, serviceId }: UsageFilter) {
-      const rows = await tx
+    async usageHistory({ limit, ...filter }: UsageFilter & { limit?: number }) {
+      const query = tx
         .select()
         .from(usageHourly)
-        .where(
-          and(
-            eq(usageHourly.orgId, organisationId),
-            gte(usageHourly.bucket, hourOf(since)),
-            namespace === undefined ? undefined : eq(usageHourly.namespace, namespace),
-            event === undefined ? undefined : eq(usageHourly.event, event),
-            serviceId === undefined ? undefined : eq(usageHourly.serviceId, serviceId),
-          ),
-        )
-        .orderBy(
-          asc(usageHourly.bucket),
-          asc(usageHourly.serviceId),
-          asc(usageHourly.namespace),
-          asc(usageHourly.event),
-          asc(usageHourly.role),
-          asc(usageHourly.environment),
-          asc(usageHourly.version),
-        );
-      return rows.map((row) => toEntity(row));
+        .where(usageWhere(filter))
+        .orderBy(asc(usageHourly.bucket), ...dependencyOf(usageHourly).map((column) => asc(column)));
+      return (await (limit === undefined ? query : query.limit(limit))).map((row) => toEntity(row));
+    },
+    async usageByDay(filter: UsageFilter) {
+      return tx
+        .select({
+          day: dayOf(usageHourly.bucket),
+          role: usageHourly.role,
+          messageCount: sql`sum(${usageHourly.messageCount})`.mapWith(Number),
+          errorCount: sql`sum(${usageHourly.errorCount})`.mapWith(Number),
+        })
+        .from(usageHourly)
+        .where(usageWhere(filter))
+        .groupBy(sql`1`, usageHourly.role)
+        .orderBy(sql`1`, asc(usageHourly.role));
+    },
+    async usageTotals(filter: UsageFilter) {
+      const { serviceId, namespace, event, role, environment, version } = usageHourly;
+      return tx
+        .select({
+          serviceId,
+          namespace,
+          event,
+          role,
+          environment,
+          version,
+          messageCount: sql`sum(${usageHourly.messageCount})`.mapWith(Number),
+          errorCount: sql`sum(${usageHourly.errorCount})`.mapWith(Number),
+          lastBucket: sql`max(${usageHourly.bucket})`.mapWith(usageHourly.bucket),
+        })
+        .from(usageHourly)
+        .where(usageWhere(filter))
+        .groupBy(...dependencyOf(usageHourly))
+        .orderBy(...dependencyOf(usageHourly).map((column) => asc(column)));
     },
 
     async recordValidation(increments: readonly ValidationIncrement[]) {
@@ -448,24 +489,30 @@ function createSession(tx: Transaction, organisationId: string): StoreSession {
           });
       }
     },
-    async validationHistory({ since, schemaId }) {
-      const rows = await tx
+    async validationHistory({ limit, ...filter }: ValidationFilter & { limit?: number }) {
+      const query = tx
         .select()
         .from(validationHourly)
-        .where(
-          and(
-            eq(validationHourly.orgId, organisationId),
-            gte(validationHourly.bucket, hourOf(since)),
-            schemaId === undefined ? undefined : eq(validationHourly.schemaId, schemaId),
-          ),
-        )
+        .where(validationWhere(filter))
         .orderBy(
           asc(validationHourly.bucket),
           asc(validationHourly.schemaId),
           asc(validationHourly.version),
           asc(validationHourly.outcome),
         );
-      return rows.map((row) => toEntity(row));
+      return (await (limit === undefined ? query : query.limit(limit))).map((row) => toEntity(row));
+    },
+    async validationByDay(filter: ValidationFilter) {
+      return tx
+        .select({
+          day: dayOf(validationHourly.bucket),
+          outcome: validationHourly.outcome,
+          count: sql`sum(${validationHourly.count})`.mapWith(Number),
+        })
+        .from(validationHourly)
+        .where(validationWhere(filter))
+        .groupBy(sql`1`, validationHourly.outcome)
+        .orderBy(sql`1`, asc(validationHourly.outcome));
     },
 
     async purgeSchema(id) {

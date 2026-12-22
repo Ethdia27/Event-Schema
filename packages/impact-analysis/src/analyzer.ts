@@ -51,10 +51,13 @@ export class ImpactAnalyzer {
       }
       return comparison;
     };
+    // A stored version is judged as it was when it was new: against the versions before it.
+    const { version: number } = input.proposed;
+    const earlier = number === null ? versions : versions.filter((v) => v.version < number);
     const compatibility = this.#compatibility.check({
       policy: input.policy,
       candidate: input.proposed.schema,
-      history: versions,
+      history: earlier,
     });
     const deprecated = new Set(versions.filter((v) => v.state === 'deprecated').map((v) => v.version));
     const known = versions.map((v) => v.version);
@@ -91,11 +94,11 @@ export class ImpactAnalyzer {
       observedOnly: input.dependencies.filter((d) => d.evidence === 'observed').length,
       both: input.dependencies.filter((d) => d.evidence === 'both').length,
     };
-    const latest = versions.at(-1)?.version ?? null;
+    const base = earlier.at(-1)?.version ?? null;
     return {
       event: input.event,
       proposedVersion: input.proposed.version,
-      baseVersion: latest,
+      baseVersion: base,
       status,
       severity,
       summary: summarise(status, input, consumers, affectedConsumers, affectedProducers),
@@ -113,7 +116,7 @@ export class ImpactAnalyzer {
         .filter((d) => d.depth > 1)
         .map((d) => ({ service: d.service.name, depth: d.depth, path: d.path })),
       migration: planMigration({
-        comparison: latest === null ? undefined : compareWith(latest),
+        comparison: base === null ? undefined : compareWith(base),
         consumers,
         producers,
       }),

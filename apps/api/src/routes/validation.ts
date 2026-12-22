@@ -137,13 +137,26 @@ export function validationRoutes(app: App, { validation }: { validation: Validat
     '/validation-history',
     {
       schema: {
-        ...docs(tag, 'Hourly validation counts', 200, c.ValidationHistory),
-        querystring: z.object({ since: z.iso.datetime().optional(), schemaId: z.string().optional() }),
+        ...docs(tag, 'Hourly validation counts. Long histories are refused', 200, c.ValidationHistory),
+        querystring: c.ValidationHistoryQuery,
       },
     },
     async ({ query, scope }) => {
       await validation.flush();
       return { data: await scope.organisation.validationHistory(defined(query)) };
+    },
+  );
+  app.get(
+    '/validation-history/daily',
+    {
+      schema: {
+        ...docs(tag, 'Validations per day and outcome', 200, c.ValidationByDay),
+        querystring: c.ValidationHistoryQuery,
+      },
+    },
+    async ({ query, scope }) => {
+      await validation.flush();
+      return { data: await scope.organisation.validationByDay(defined(query)) };
     },
   );
 }

@@ -68,6 +68,8 @@ export interface PolicyType<C = unknown> {
   readonly title: string;
   readonly description: string;
   readonly stages: readonly GovernanceStage[];
+  /** A configuration that works, to start from. */
+  readonly example: JsonObject;
   parseConfig(config: JsonObject, context: Pick<EvaluationContext, 'regExp'>): C;
   evaluate(config: C, subject: GovernanceSubject, context: EvaluationContext): Finding[];
 }

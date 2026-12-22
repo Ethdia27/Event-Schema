@@ -180,15 +180,31 @@ export function serviceRoutes(app: App): void {
     '/usage',
     {
       schema: {
-        ...docs(services, 'Hourly usage history', 200, c.UsageHistory),
-        querystring: z.object({
-          event: z.string().optional(),
-          service: z.string().optional(),
-          since: z.iso.datetime().optional(),
-        }),
+        ...docs(services, 'Hourly usage history. Long histories are refused', 200, c.UsageHistory),
+        querystring: c.UsageQuery,
       },
     },
     async ({ query, scope }) => ({ data: await scope.services.usageHistory(defined(query)) }),
+  );
+  app.get(
+    '/usage/daily',
+    {
+      schema: {
+        ...docs(services, 'Messages per day and role', 200, c.UsageByDay),
+        querystring: c.UsageQuery,
+      },
+    },
+    async ({ query, scope }) => ({ data: await scope.services.usageByDay(defined(query)) }),
+  );
+  app.get(
+    '/usage/totals',
+    {
+      schema: {
+        ...docs(services, 'Messages per service, event and version', 200, c.UsageTotals),
+        querystring: c.UsageQuery,
+      },
+    },
+    async ({ query, scope }) => ({ data: await scope.services.usageTotals(defined(query)) }),
   );
 
   // --- graph ----------------------------------------------------------------------------------------------

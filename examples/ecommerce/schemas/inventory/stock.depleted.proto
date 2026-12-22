@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package shop.inventory;
+
+// A product can no longer be ordered.
+message StockDepleted {
+  string sku = 1;
+  string warehouse = 2;
+  bool restock_ordered = 3;
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "order.created",
+  "description": "A customer placed an order and it passed the first checks.",
+  "type": "object",
+  "properties": {
+    "order_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Identifies the order in every later event."
+    },
+    "customer_id": { "type": "string", "description": "The customer who placed the order." },
+    "placed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the customer confirmed the order."
+    },
+    "currency": {
+      "type": "string",
+      "enum": ["EUR", "GBP", "USD"],
+      "description": "Currency of every amount in this event."
+    },
+    "total": { "type": "number", "minimum": 0, "description": "Amount to pay, including tax and shipping." },
+    "channel": {
+      "type": "string",
+      "enum": ["web", "app", "store"],
+      "description": "Where the order was placed."
+    },
+    "coupon_code": { "type": ["string", "null"], "description": "Coupon that was applied, if any." },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What was ordered.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sku": { "type": "string", "description": "Stock keeping unit." },
+          "quantity": { "type": "integer", "minimum": 1, "description": "Number of units." },
+          "unit_price": { "type": "number", "minimum": 0, "description": "Price of one unit, including tax." }
+        },
+        "required": ["sku", "quantity", "unit_price"]
+      }
+    }
+  },
+  "required": ["order_id", "customer_id", "placed_at", "currency", "total", "lines"]
+}

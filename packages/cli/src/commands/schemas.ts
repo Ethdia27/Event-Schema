@@ -7,7 +7,7 @@ import type { RegisterInput, SubmissionResult } from '@eventschema/registry';
 import { paginate } from '@eventschema/sdk';
 import type { Command } from 'commander';
 import { createLocalRegistry } from '../backend.js';
-import { absolute, CONFIG_FILE, DEFAULT_REGISTRY, isAddress } from '../config.js';
+import { absolute, CONFIG_FILE, DEFAULT_REGISTRY, isAddress, loadConfig } from '../config.js';
 import {
   CheckFailed,
   type CommonFlags,
@@ -49,8 +49,10 @@ export function schemaCommands(program: Command, environment: Environment): void
     .option('--server <url>', 'use a registry server instead of a file')
     .action(async (flags: CommonFlags & { server?: string }) => {
       const { out } = await createContext(environment, flags);
-      const registry = flags.server ?? flags.registry ?? DEFAULT_REGISTRY;
       const path = join(cwd, CONFIG_FILE);
+      // A configuration in this folder may already say where the registry belongs.
+      const existing = (await exists(path)) ? await loadConfig(cwd) : undefined;
+      const registry = flags.server ?? flags.registry ?? existing?.registry ?? DEFAULT_REGISTRY;
       const created: string[] = [];
       if (flags.server && !isAddress(flags.server))
         throw new EventSchemaError(
@@ -74,7 +76,7 @@ export function schemaCommands(program: Command, environment: Environment): void
           ? 'Set EVENTSCHEMA_API_KEY, then register a schema:'
           : 'Commit both files. Next, register a schema:',
       );
-      out.line('  eventschema register ./schemas/order-created.json');
+      out.line(`  eventschema register${existing?.schemas.length ? '' : ' ./schemas/order-created.json'}`);
     });
 
   common(

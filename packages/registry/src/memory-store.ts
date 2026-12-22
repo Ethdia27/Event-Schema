@@ -18,6 +18,11 @@ import {
   type TableName,
   type Tables,
   UNIQUE,
+  type UsageByDay,
+  type UsageFilter,
+  type UsageTotal,
+  type ValidationByDay,
+  type ValidationFilter,
   type Where,
 } from './store.js';
 
@@ -57,6 +62,22 @@ const TABLES: TableName[] = [
   'apiKeys',
   'memberships',
 ];
+
+function findUsage(tenant: Tenant, { since, namespace, event, serviceId }: UsageFilter): UsageBucket[] {
+  return [...tenant.usage.values()].filter(
+    (u) =>
+      u.bucket >= hourOf(since) &&
+      (!namespace || u.namespace === namespace) &&
+      (!event || u.event === event) &&
+      (!serviceId || u.serviceId === serviceId),
+  );
+}
+
+function findValidation(tenant: Tenant, { since, schemaId }: ValidationFilter): ValidationBucket[] {
+  return [...tenant.validation.values()].filter(
+    (v) => v.bucket >= hourOf(since) && (!schemaId || v.schemaId === schemaId),
+  );
+}
 
 export const hourOf = (at: string): string => `${new Date(at).toISOString().slice(0, 13)}:00:00.000Z`;
 
@@ -268,18 +289,40 @@ export class MemoryStore implements RegistryStore {
           setIn(tenant.usage, usageKey(bucket), bucket);
         }
       },
-      usageHistory: async ({ since, namespace, event, serviceId }) =>
+      usageHistory: async ({ limit, ...filter }) =>
         structuredClone(
-          [...tenant.usage.values()]
-            .filter(
-              (u) =>
-                u.bucket >= hourOf(since) &&
-                (!namespace || u.namespace === namespace) &&
-                (!event || u.event === event) &&
-                (!serviceId || u.serviceId === serviceId),
-            )
-            .sort((a, b) => compareStrings(a.bucket, b.bucket) || compareStrings(usageKey(a), usageKey(b))),
+          findUsage(tenant, filter)
+            .sort((a, b) => compareStrings(a.bucket, b.bucket) || compareStrings(usageKey(a), usageKey(b)))
+            .slice(0, limit),
         ),
+      usageByDay: async (filter) => {
+        const days = new Map<string, UsageByDay>();
+        for (const { bucket, role, messageCount, errorCount } of findUsage(tenant, filter)) {
+          const day = bucket.slice(0, 10);
+          const sum = days.get(day + role) ?? { day, role, messageCount: 0, errorCount: 0 };
+          sum.messageCount += messageCount;
+          sum.errorCount += errorCount;
+          days.set(day + role, sum);
+        }
+        return [...days.values()].sort(
+          (a, b) => compareStrings(a.day, b.day) || compareStrings(a.role, b.role),
+        );
+      },
+      usageTotals: async (filter) => {
+        const totals = new Map<string, UsageTotal>();
+        for (const { bucket, ...row } of findUsage(tenant, filter)) {
+          const key = observationKey(row);
+          const sum = totals.get(key);
+          if (!sum) {
+            totals.set(key, { ...row, lastBucket: bucket });
+            continue;
+          }
+          sum.messageCount += row.messageCount;
+          sum.errorCount += row.errorCount;
+          if (bucket > sum.lastBucket) sum.lastBucket = bucket;
+        }
+        return [...totals.entries()].sort(([a], [b]) => compareStrings(a, b)).map(([, total]) => total);
+      },
       recordValidation: async (increments) => {
         for (const inc of increments) {
           const row = { ...inc, bucket: hourOf(inc.bucket) };
@@ -287,12 +330,24 @@ export class MemoryStore implements RegistryStore {
           setIn(tenant.validation, validationKey(row), { ...row, count: row.count + (known?.count ?? 0) });
         }
       },
-      validationHistory: async ({ since, schemaId }) =>
+      validationHistory: async ({ limit, ...filter }) =>
         structuredClone(
-          [...tenant.validation.values()]
-            .filter((v) => v.bucket >= hourOf(since) && (!schemaId || v.schemaId === schemaId))
-            .sort((a, b) => compareStrings(validationKey(a), validationKey(b))),
+          findValidation(tenant, filter)
+            .sort((a, b) => compareStrings(validationKey(a), validationKey(b)))
+            .slice(0, limit),
         ),
+      validationByDay: async (filter) => {
+        const days = new Map<string, ValidationByDay>();
+        for (const { bucket, outcome, count } of findValidation(tenant, filter)) {
+          const day = bucket.slice(0, 10);
+          const sum = days.get(day + outcome) ?? { day, outcome, count: 0 };
+          sum.count += count;
+          days.set(day + outcome, sum);
+        }
+        return [...days.values()].sort(
+          (a, b) => compareStrings(a.day, b.day) || compareStrings(a.outcome, b.outcome),
+        );
+      },
       purgeSchema: async (id) => {
         const removeWhere = <T>(map: Map<string, T>, test: (value: T) => boolean): void => {
           for (const [key, value] of [...map]) {

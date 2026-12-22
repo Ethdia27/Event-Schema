@@ -1,5 +1,3 @@
-import { randomFillSync } from 'node:crypto';
-
 const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';
 let lastTime = 0;
 const entropy = new Uint8Array(16);
@@ -11,7 +9,7 @@ const entropy = new Uint8Array(16);
 export function createId(prefix: string, now = Date.now()): string {
   if (now > lastTime) {
     lastTime = now;
-    randomFillSync(entropy);
+    crypto.getRandomValues(entropy);
     for (let i = 0; i < 16; i++) entropy[i]! &= 31;
   } else {
     let i = 15;

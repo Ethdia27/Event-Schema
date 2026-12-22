@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "shipment.dispatched",
+  "description": "A parcel left the warehouse.",
+  "type": "object",
+  "properties": {
+    "shipment_id": { "type": "string" },
+    "order_id": { "type": "string", "format": "uuid" },
+    "carrier": { "type": "string" },
+    "tracking_number": { "type": "string", "maxLength": 40 },
+    "expected_on": { "type": "string", "format": "date" }
+  },
+  "required": ["shipment_id", "order_id", "carrier", "tracking_number"]
+}

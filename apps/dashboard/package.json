@@ -1,0 +1,45 @@
+{
+  "name": "@eventschema/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web interface of EventSchema",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-yaml": "^6.1.4",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/legacy-modes": "^6.5.5",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@dagrejs/dagre": "^3.1.5",
+    "@eventschema/compatibility": "workspace:*",
+    "@eventschema/core": "workspace:*",
+    "@eventschema/governance": "workspace:*",
+    "@eventschema/graph": "workspace:*",
+    "@eventschema/impact-analysis": "workspace:*",
+    "@eventschema/registry": "workspace:*",
+    "@eventschema/sdk": "workspace:*",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@lezer/highlight": "^1.2.5",
+    "@tanstack/react-query": "^5.108.9",
+    "@xyflow/react": "^13.1.0",
+    "lucide-react": "^1.95.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.5"
+  }
+}

@@ -128,6 +128,11 @@ describe('built-in policies', () => {
   });
 });
 
+it('offers a working example for every policy type', () => {
+  for (const { id, example } of engine.listPolicyTypes())
+    expect(() => engine.assertValid({ type: id, config: example }), id).not.toThrow();
+});
+
 describe('custom policies', () => {
   it('evaluate expressions over the schema and its fields', () => {
     const p = policy('custom', {
@@ -149,6 +154,7 @@ describe('custom policies', () => {
       title: '',
       description: 'No drafts',
       stages: ['version.submit'],
+      example: {},
       parseConfig: () => null,
       evaluate: (_c, s) =>
         s.version?.changelog.includes('draft') ? [{ message: 'draft', remediation: 'finish it' }] : [],

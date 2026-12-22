@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "PaymentFailed",
+  "namespace": "shop.payments",
+  "doc": "A payment attempt was declined or timed out.",
+  "fields": [
+    { "name": "payment_id", "type": "string" },
+    { "name": "order_id", "type": "string" },
+    { "name": "reason", "type": "string" },
+    { "name": "is_final", "type": "boolean", "default": false, "doc": "True when no further attempt will be made." }
+  ]
+}

@@ -250,6 +250,8 @@ export interface ApprovalRecord {
   state: ApprovalState;
   /** Why the version could not be published directly. */
   reasons: string[];
+  /** Identifies who asked, so that others have to decide. */
+  requesterId: string;
   requestedBy: string;
   requestedAt: Timestamp;
   decidedBy: string | null;
@@ -272,9 +274,44 @@ export interface GovernancePolicyRecord {
   updatedAt: Timestamp;
 }
 
+/** Everything that ends up in the audit log. */
+export const AUDIT_ACTIONS = [
+  'schema.registered',
+  'schema.updated',
+  'schema.deprecated',
+  'schema.deleted',
+  'schema.restored',
+  'schema.purged',
+  'version.submitted',
+  'version.published',
+  'version.approved',
+  'version.rejected',
+  'version.refused',
+  'version.deprecated',
+  'version.restored',
+  'service.registered',
+  'service.updated',
+  'service.deleted',
+  'dependencies.declared',
+  'dependency.withdrawn',
+  'policy.created',
+  'policy.updated',
+  'policy.deleted',
+  'member.saved',
+  'member.removed',
+  'api_key.created',
+  'api_key.revoked',
+  'project.created',
+  'namespace.saved',
+  'environment.saved',
+  'settings.updated',
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
 export interface AuditRecord {
   id: string;
   actor: Actor;
+  /** One of `AUDIT_ACTIONS`; a newer server may record others. */
   action: string;
   targetType: string;
   targetId: string;

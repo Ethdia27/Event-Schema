@@ -68,6 +68,7 @@ export interface MigrationStep {
 export interface ImpactReport {
   event: { namespace: string; name: string };
   proposedVersion: number | null;
+  /** The version before the proposed one. Null for a first version. */
   baseVersion: number | null;
   status: OverallImpact;
   severity: Severity;

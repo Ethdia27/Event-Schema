@@ -384,6 +384,9 @@ describe('mistakes and failures', () => {
     env = {};
     await es('init');
     expect(await es('init')).toMatchObject({ code: 0, out: expect.stringContaining('exists already') });
+    file('eventschema.config.json', { registry: './named.json', schemas: [] });
+    expect((await es('init')).out).toContain('Created ./named.json');
+    expect((await es('list')).code).toBe(0);
     expect((await es('regster')).err).toContain('Did you mean register?');
     expect((await es('register')).err).toContain('No schema files were given');
     expect((await es('register', 'missing.json')).err).toContain('There is no file missing.json');

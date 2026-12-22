@@ -26,9 +26,11 @@ import { type DependencyFilter, EventGraph } from '@eventschema/graph';
 import type { ImpactReport } from '@eventschema/impact-analysis';
 import { decodeCursor, notFound, type PageQuery, pageSize, toPage, UseCases } from './context.js';
 import { ensureEvent, findSchema } from './schemas.js';
-import type { StoreSession, UsageIncrement } from './store.js';
+import type { StoreSession, UsageByDay, UsageFilter, UsageIncrement, UsageTotal } from './store.js';
 
 const HOUR = 3_600_000;
+/** The most hourly records one answer contains. */
+export const MAX_HISTORY_ROWS = 10_000;
 
 export interface ServiceInput {
   name: string;
@@ -75,6 +77,15 @@ export interface DependencyQuery extends DependencyFilter {
   /** Service id or name. */
   service?: string;
   role?: DependencyRole;
+}
+
+export interface UsageQuery {
+  /** Event reference or schema id. */
+  event?: string;
+  /** Service id or name. */
+  service?: string;
+  /** Defaults to 7 days ago. */
+  since?: string;
 }
 
 export interface ImpactQuery extends DependencyFilter {
@@ -429,22 +440,38 @@ export class ServiceUseCases extends UseCases {
     });
   }
 
-  async usageHistory(
-    query: { event?: string; service?: string; since?: string } = {},
-  ): Promise<Array<UsageBucket & { service: string }>> {
+  /** The hourly rows. For charts and lists, the sums below are far smaller. */
+  async usageHistory(query: UsageQuery = {}): Promise<Array<UsageBucket & { service: string }>> {
+    return this.#usage(query, async (session, filter) => {
+      const rows = await session.usageHistory({ ...filter, limit: MAX_HISTORY_ROWS + 1 });
+      assertHistorySize(rows.length, 'one event or service');
+      return nameServices(session, rows);
+    });
+  }
+  /** Messages per UTC day and role. */
+  usageByDay(query: UsageQuery = {}): Promise<UsageByDay[]> {
+    return this.#usage(query, (session, filter) => session.usageByDay(filter));
+  }
+  /** Messages per service, event, role, environment and version. */
+  usageTotals(query: UsageQuery = {}): Promise<Array<UsageTotal & { service: string }>> {
+    return this.#usage(query, async (session, filter) =>
+      nameServices(session, await session.usageTotals(filter)),
+    );
+  }
+
+  async #usage<T>(
+    query: UsageQuery,
+    work: (session: StoreSession, filter: UsageFilter) => Promise<T>,
+  ): Promise<T> {
     this.require('read');
     return this.transaction(async (session) => {
       const event = query.event === undefined ? null : await locateEvent(session, query.event);
       const service = query.service === undefined ? null : await findService(session, query.service);
-      const rows = await session.usageHistory({
+      return work(session, {
         since: query.since ?? new Date(this.engines.now().getTime() - 7 * 24 * HOUR).toISOString(),
         ...(event ? { namespace: event.namespace, event: event.name } : {}),
         ...(service ? { serviceId: service.id } : {}),
       });
-      const names = new Map((await session.services.list()).map((s) => [s.id, s.name]));
-      return rows.flatMap((row) =>
-        names.has(row.serviceId) ? [{ ...row, service: names.get(row.serviceId)! }] : [],
-      );
     });
   }
 
@@ -470,7 +497,7 @@ export class ServiceUseCases extends UseCases {
       await session.declarations.list({ where }),
       await session.observations.list({ where }),
       await session.environments.list(),
-      await session.usageHistory({
+      await session.usageTotals({
         since: new Date(now - 24 * HOUR).toISOString(),
         ...(event ? { namespace: event.namespace, event: event.name } : {}),
         ...(service ? { serviceId: service.id } : {}),
@@ -609,6 +636,26 @@ function assertServiceName(name: string): void {
   assertSlug(name, 'Service name');
 }
 
+export function assertHistorySize(rows: number, filter: string): void {
+  if (rows <= MAX_HISTORY_ROWS) return;
+  throw new EventSchemaError(
+    'INVALID_INPUT',
+    `This period has more than ${MAX_HISTORY_ROWS} hourly records`,
+    { hint: `Ask for ${filter}, for a shorter period, or for daily sums.` },
+  );
+}
+
+async function nameServices<T extends { serviceId: string }>(
+  session: StoreSession,
+  rows: readonly T[],
+): Promise<Array<T & { service: string }>> {
+  const names = new Map((await session.services.list()).map((s) => [s.id, s.name]));
+  return rows.flatMap((row) => {
+    const service = names.get(row.serviceId);
+    return service === undefined ? [] : [{ ...row, service }];
+  });
+}
+
 async function findService(session: StoreSession, nameOrId: string): Promise<ServiceRecord> {
   const service = await session.services.find(
     nameOrId.startsWith('svc_') ? { id: nameOrId } : { name: nameOrId },
@@ -649,7 +696,7 @@ export interface EvidenceInput {
   environments: readonly Environment[];
   services: readonly ServiceRecord[];
   /** Usage of the last 24 hours. */
-  usage: readonly UsageBucket[];
+  usage: readonly UsageTotal[];
   settings: Pick<OrganisationSettings, 'staleAfterHours' | 'failingErrorRate'>;
   now: number;
 }
@@ -715,7 +762,7 @@ const versionsOf = (rows: readonly Observation[]): number[] =>
 function healthOf(
   seen: readonly Observation[],
   isRecent: boolean,
-  lastDay: readonly UsageBucket[],
+  lastDay: readonly UsageTotal[],
   settings: EvidenceInput['settings'],
 ): DependencyHealth {
   if (seen.length === 0)
