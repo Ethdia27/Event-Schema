@@ -85,7 +85,9 @@ export function parseJsonSchemaDocument(document: JsonValue): {
   if (!ajv.validateSchema(document as JsonObject)) {
     const problems = (ajv.errors ?? []).slice(0, 20).map((e) => ({
       pointer: `#${e.instancePath}`,
-      message: e.message ?? 'is invalid',
+      message: Array.isArray(e.params.allowedValues)
+        ? `must be one of ${e.params.allowedValues.join(', ')}`
+        : (e.message ?? 'is invalid'),
     }));
     const first = problems[0];
     throw parseError(`Not a valid draft ${draft} JSON Schema: ${first?.pointer} ${first?.message}`, problems);

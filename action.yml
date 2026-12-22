@@ -1,0 +1,58 @@
+name: EventSchema check
+description: Checks event schemas in a pull request for compatibility and governance, and marks problems in the files.
+branding:
+  icon: git-pull-request
+  color: blue
+
+inputs:
+  files:
+    description: Schema files, one per line. By default those listed in eventschema.config.json.
+    default: ""
+  working-directory:
+    description: Folder with eventschema.config.json.
+    default: .
+  registry:
+    description: Registry file or server address, if it differs from the configuration.
+    default: ""
+  api-key:
+    description: API key, when the registry is a server. The role "viewer" is enough.
+    default: ""
+  base:
+    description: Git revision whose registry file is used for the comparison. By default the target of the pull request.
+    default: ${{ github.event.pull_request.base.sha }}
+  strict:
+    description: Set to "true" to fail when a change needs approval.
+    default: "false"
+
+outputs:
+  passed:
+    description: Whether every schema passed, "true" or "false".
+    value: ${{ steps.check.outputs.passed }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+
+    - name: Build the command-line tool
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npx --yes pnpm@10.28.0 install --frozen-lockfile --silent --filter eventschema-monorepo --filter "@eventschema/cli..."
+        npx tsc -b packages/cli
+
+    - name: Check the schemas
+      id: check
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      # Values reach the script as variables, so that nothing in them is run as code.
+      env:
+        FILES: ${{ inputs.files }}
+        REGISTRY: ${{ inputs.registry }}
+        BASE: ${{ inputs.base }}
+        STRICT: ${{ inputs.strict }}
+        EVENTSCHEMA_API_KEY: ${{ inputs.api-key }}
+        CLI: ${{ github.action_path }}/packages/cli/dist/bin.js
+      run: ${{ github.action_path }}/.github/scripts/check.sh

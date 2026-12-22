@@ -1,26 +1,8 @@
 import type { CodeGenerator } from '@eventschema/codegen';
-import { describeType, EventSchemaError, listFields, type UniversalSchema } from '@eventschema/core';
 import type { Registry } from '@eventschema/registry';
 import { z } from 'zod';
 import * as c from '../contracts.js';
 import { type App, defined, docs } from './shared.js';
-
-function fieldsOf(schema: UniversalSchema): Array<z.infer<typeof c.SchemaField>> {
-  return listFields(schema, 2000).map(({ path, field, node, depth }) => ({
-    path,
-    name: field.name,
-    type: describeType(
-      field.schema.kind === 'ref'
-        ? { ...field.schema, nullable: false }
-        : { ...field.schema, nullable: false },
-    ),
-    required: field.required,
-    nullable: node.nullable === true,
-    deprecated: field.deprecated === true || node.deprecated === true,
-    description: field.description ?? field.schema.description ?? node.description ?? null,
-    depth,
-  }));
-}
 
 export function schemaRoutes(
   app: App,
@@ -90,26 +72,7 @@ export function schemaRoutes(
     {
       schema: { ...docs(tag, 'Parse a schema and list its fields', 200, c.Inspection), body: c.InspectBody },
     },
-    async ({ body, scope }) => {
-      await scope.organisation.get();
-      const adapter = body.format ? formats.get(body.format) : formats.detect(body.source);
-      if (!adapter) throw new EventSchemaError('INVALID_INPUT', 'The schema format could not be recognised');
-      const entries = formats.listEntries(adapter.id, body.source);
-      const { schema, fingerprint } = formats.parse(
-        adapter.id,
-        body.source,
-        body.formatOptions ?? entries[0]?.options,
-      );
-      return {
-        format: adapter.id,
-        name: schema.name ?? null,
-        description: schema.description ?? null,
-        fingerprint,
-        fields: fieldsOf(schema),
-        diagnostics: schema.diagnostics,
-        entries,
-      };
-    },
+    async ({ body, scope }) => scope.schemas.inspect(defined(body)),
   );
   app.get(
     '/schemas/:id',
@@ -217,11 +180,7 @@ export function schemaRoutes(
         }),
       },
     },
-    async ({ params, scope }) => {
-      const found = await scope.schemas.version(params.id, params.version);
-      const { schema } = scope.schemas.parse(found.schema, found.version);
-      return { ...found, fields: fieldsOf(schema), diagnostics: schema.diagnostics };
-    },
+    ({ params, scope }) => scope.schemas.versionDetail(params.id, params.version),
   );
   app.post(
     '/schemas/:id/versions/:version/deprecate',

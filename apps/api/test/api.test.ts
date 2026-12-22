@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { type Api, createApi } from '../../../tests/support/api.js';
 import { objectSchema } from '../../../tests/support/registry.js';
-import { type Api, createApi } from './harness.js';
 
 const V1 = objectSchema({ order_id: 'string', total: 'number' });
 const V2 = objectSchema({ order_id: 'string', total: 'number', 'note?': 'string' });

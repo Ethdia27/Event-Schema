@@ -50,6 +50,34 @@ export interface VersionLag {
   versionsBehind: number;
 }
 
+export interface Counted<T> {
+  total: number;
+  /** The first of them, up to the limit that was asked for. */
+  data: T[];
+}
+
+/** One use of an event by a service, written with names. */
+export interface UsageSummary {
+  service: string;
+  /** `namespace/name` */
+  event: string;
+  role: DependencyRole;
+  environment: string;
+}
+
+/** Gaps and risks that follow from the graph. */
+export interface GraphInsights {
+  eventsWithoutConsumers: Counted<{ namespace: string; name: string }>;
+  eventsWithoutProducers: Counted<{ namespace: string; name: string }>;
+  /** Events that services use although no schema is registered. */
+  unregisteredEvents: Counted<{ namespace: string; name: string }>;
+  outdatedServices: Counted<
+    UsageSummary & { usedVersion: number; currentVersion: number; versionsBehind: number }
+  >;
+  deprecatedUsage: Counted<UsageSummary & { versions: number[] }>;
+  cycles: Counted<string[]>;
+}
+
 export type NodeType = 'application' | 'service' | 'event' | 'version' | 'environment';
 export type EdgeType = 'produces' | 'consumes' | 'part_of' | 'version_of' | 'uses_version' | 'runs_in';
 

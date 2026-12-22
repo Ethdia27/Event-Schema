@@ -8,8 +8,10 @@ import {
   createId,
   DEFAULT_NAMESPACE,
   type Deprecation,
+  type Diagnostic,
   type EventRecord,
   EventSchemaError,
+  type FieldSummary,
   type FormatOptions,
   formatEventRef,
   type JsonObject,
@@ -19,10 +21,16 @@ import {
   parseEventRef,
   type SchemaRecord,
   type SchemaVersionRecord,
+  summariseFields,
 } from '@eventschema/core';
 import type { GovernanceResult, GovernanceSubject } from '@eventschema/governance';
-import type { ParsedSchema } from '@eventschema/schema-engine';
-import type { ResolvedSchema, SchemaRef, SchemaResolver } from '@eventschema/validation';
+import type { ParsedSchema, SourceEntry } from '@eventschema/schema-engine';
+import {
+  type ResolvedSchema,
+  type SchemaRef,
+  type SchemaResolver,
+  toResolvedSchema,
+} from '@eventschema/validation';
 import { decodeCursor, notFound, type PageQuery, pageSize, toPage, UseCases } from './context.js';
 import type { SchemaSearch, StoreSession } from './store.js';
 
@@ -82,6 +90,26 @@ export interface DeprecationInput {
   migrationPlan?: string | null;
   replacementVersion?: number | null;
   sunsetAt?: string | null;
+}
+
+/** A version together with what its source says. */
+export interface VersionDetail {
+  schema: SchemaRecord;
+  version: SchemaVersionRecord;
+  fields: FieldSummary[];
+  diagnostics: Diagnostic[];
+}
+
+/** What a source contains, without registering it. */
+export interface Inspection {
+  format: string;
+  name: string | null;
+  description: string | null;
+  fingerprint: string;
+  fields: FieldSummary[];
+  diagnostics: Diagnostic[];
+  /** Events in the source, for formats that can hold several. */
+  entries: SourceEntry[];
 }
 
 /** A schema can be named by id, by event name, or by `namespace/event`. */
@@ -494,6 +522,35 @@ export class SchemaUseCases extends UseCases {
     return this.transaction((session) => this.#loadVersion(session, identifier, version));
   }
 
+  async versionDetail(
+    identifier: SchemaIdentifier,
+    version: number | 'latest' = 'latest',
+  ): Promise<VersionDetail> {
+    const found = await this.version(identifier, version);
+    const { schema } = this.parse(found.schema, found.version);
+    return { ...found, fields: summariseFields(schema), diagnostics: schema.diagnostics };
+  }
+
+  /** Parses a source and lists its fields. Nothing is stored. */
+  inspect(input: { source: string; format?: string; formatOptions?: FormatOptions }): Inspection {
+    this.require('read');
+    const { formats } = this.engines;
+    const adapter = input.format ? formats.get(input.format) : formats.detect(input.source);
+    if (!adapter) throw new EventSchemaError('INVALID_INPUT', 'The schema format could not be recognised');
+    const entries = formats.listEntries(adapter.id, input.source);
+    const options = input.formatOptions ?? entries[0]?.options;
+    const { schema, fingerprint } = formats.parse(adapter.id, input.source, options);
+    return {
+      format: adapter.id,
+      name: schema.name ?? null,
+      description: schema.description ?? null,
+      fingerprint,
+      fields: summariseFields(schema),
+      diagnostics: schema.diagnostics,
+      entries,
+    };
+  }
+
   async #loadVersion(session: StoreSession, identifier: SchemaIdentifier, version: number | 'latest') {
     const schema = await findSchema(session, identifier);
     const number = version === 'latest' ? schema.latestVersion : version;
@@ -554,7 +611,7 @@ export class SchemaUseCases extends UseCases {
         try {
           const { schema, version } = await this.version(identifier, ref.version);
           if (!isActive(version)) return null;
-          return toResolved(schema, version);
+          return toResolvedSchema(schema, version);
         } catch (error) {
           if (EventSchemaError.is(error, 'UNKNOWN_SCHEMA') || EventSchemaError.is(error, 'VERSION_NOT_FOUND'))
             return null;
@@ -988,21 +1045,6 @@ export const target = (schema: SchemaRecord) => ({
   id: schema.id,
   name: formatEventRef(schema),
 });
-
-export function toResolved(schema: SchemaRecord, version: SchemaVersionRecord): ResolvedSchema {
-  return {
-    id: schema.id,
-    namespace: schema.namespace,
-    event: schema.name,
-    version: version.version,
-    format: schema.format,
-    source: version.source,
-    formatOptions: version.formatOptions,
-    fingerprint: version.fingerprint,
-    state: version.state,
-    deprecation: version.deprecation,
-  };
-}
 
 function governanceError(governance: GovernanceResult): EventSchemaError {
   const blocking = governance.violations.filter((v) => v.enforcement === 'block');

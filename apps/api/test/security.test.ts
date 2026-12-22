@@ -1,7 +1,7 @@
 import { Validator } from '@seriousme/openapi-schema-validator';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { type Api, createApi } from '../../../tests/support/api.js';
 import { objectSchema } from '../../../tests/support/registry.js';
-import { type Api, createApi } from './harness.js';
 
 const MARK = 'acmesecret';
 interface Route {

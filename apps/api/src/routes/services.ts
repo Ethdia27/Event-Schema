@@ -1,5 +1,4 @@
-import { parseEventRef } from '@eventschema/core';
-import type { GraphEvent, ViewQuery } from '@eventschema/graph';
+import type { ViewQuery } from '@eventschema/graph';
 import { z } from 'zod';
 import * as c from '../contracts.js';
 import { type App, defined, docs } from './shared.js';
@@ -31,24 +30,7 @@ export function serviceRoutes(app: App): void {
         params: c.EventReference,
       },
     },
-    async ({ params, scope }) => {
-      const dependencies = await scope.services.dependencies({ event: params.name });
-      const known = dependencies[0];
-      // An event without a schema still exists if a service produces or consumes it.
-      const schema = await scope.schemas.get(params.name).catch((error: unknown) => {
-        if (known) return null;
-        throw error;
-      });
-      const versions = schema ? (await scope.schemas.versions(schema.id, { limit: 200 })).data : [];
-      return {
-        namespace: schema?.namespace ?? known!.namespace,
-        name: schema?.name ?? known!.event,
-        schema,
-        versions: versions.map(({ source: _source, ...version }) => version),
-        producers: dependencies.filter((d) => d.role === 'producer'),
-        consumers: dependencies.filter((d) => d.role === 'consumer'),
-      };
-    },
+    ({ params, scope }) => scope.services.event(params.name),
   );
   for (const role of ['producer', 'consumer'] as const) {
     app.get(
@@ -235,43 +217,6 @@ export function serviceRoutes(app: App): void {
         querystring: c.EvidenceQuery,
       },
     },
-    async ({ query, scope }) => {
-      const filter = defined(query);
-      const graph = await scope.services.graph();
-      const capped = <T, R>(items: readonly T[], map: (item: T) => R) => ({
-        total: items.length,
-        data: items.slice(0, 200).map(map),
-      });
-      const name = ({ namespace, name: event }: GraphEvent) => ({ namespace, name: event });
-      const unregistered = [...new Set(graph.unregisteredEvents().map((d) => `${d.namespace}/${d.event}`))];
-      return {
-        eventsWithoutConsumers: capped(graph.eventsWithoutConsumers(filter), name),
-        eventsWithoutProducers: capped(graph.eventsWithoutProducers(filter), name),
-        unregisteredEvents: capped(unregistered, (key) => ({
-          namespace: parseEventRef(key).namespace!,
-          name: parseEventRef(key).name,
-        })),
-        outdatedServices: capped(
-          graph.lagging(filter),
-          ({ dependency: d, usedVersion, currentVersion, versionsBehind }) => ({
-            service: d.service.name,
-            event: `${d.namespace}/${d.event}`,
-            role: d.role,
-            environment: d.environment,
-            usedVersion,
-            currentVersion,
-            versionsBehind,
-          }),
-        ),
-        deprecatedUsage: capped(graph.usingDeprecated(filter), ({ dependency: d, versions }) => ({
-          service: d.service.name,
-          event: `${d.namespace}/${d.event}`,
-          role: d.role,
-          environment: d.environment,
-          versions,
-        })),
-        cycles: capped(graph.cycles(filter), (cycle) => cycle),
-      };
-    },
+    async ({ query, scope }) => (await scope.services.graph()).insights(defined(query)),
   );
 }

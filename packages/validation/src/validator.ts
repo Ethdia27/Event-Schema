@@ -86,6 +86,11 @@ export class EventValidator {
     this.statistics = statistics ?? new ValidationStatistics();
   }
 
+  /** Finds the schema that a reference stands for, as validation would. */
+  resolve(ref: SchemaRef): Promise<ResolvedSchema | null> {
+    return this.#resolver.resolve(ref);
+  }
+
   /** Validates one payload. Problems with the event are outcomes; only infrastructure failures throw. */
   async validate(
     ref: SchemaRef,

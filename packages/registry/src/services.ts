@@ -18,6 +18,7 @@ import {
   type Page,
   parseEventRef,
   type SchemaRecord,
+  type SchemaVersionRecord,
   type ServiceRecord,
   type UsageBucket,
 } from '@eventschema/core';
@@ -81,6 +82,18 @@ export interface ImpactQuery extends DependencyFilter {
   source?: string;
   formatOptions?: FormatOptions;
   policy?: CompatibilityPolicy;
+}
+
+/** An event with everything that is known about it. */
+export interface EventDetail {
+  namespace: string;
+  name: string;
+  /** Null for events that services use although no schema is registered. */
+  schema: SchemaRecord | null;
+  /** Newest first, without their sources. At most 200. */
+  versions: Array<Omit<SchemaVersionRecord, 'source'>>;
+  producers: Dependency[];
+  consumers: Dependency[];
 }
 
 /** Services, what they declare, what telemetry shows, and what follows from both. */
@@ -482,6 +495,30 @@ export class ServiceUseCases extends UseCases {
   }
 
   /** A snapshot of the whole architecture, ready for questions. */
+  async event(identifier: string): Promise<EventDetail> {
+    this.require('read');
+    return this.transaction(async (session) => {
+      const dependencies = await this.#dependencies(session, { event: identifier });
+      const known = dependencies[0];
+      // An event without a schema still exists if a service produces or consumes it.
+      const schema = await findSchema(session, identifier).catch((error: unknown) => {
+        if (known && EventSchemaError.is(error, 'UNKNOWN_SCHEMA')) return null;
+        throw error;
+      });
+      const versions = schema
+        ? await session.versions.list({ where: { schemaId: schema.id }, order: 'desc', limit: 200 })
+        : [];
+      return {
+        namespace: schema?.namespace ?? known!.namespace,
+        name: schema?.name ?? known!.event,
+        schema,
+        versions: versions.map(({ source: _source, ...version }) => version),
+        producers: dependencies.filter((d) => d.role === 'producer'),
+        consumers: dependencies.filter((d) => d.role === 'consumer'),
+      };
+    });
+  }
+
   async graph(): Promise<EventGraph> {
     this.require('read');
     return this.transaction((session) => this.#graph(session));

@@ -15,6 +15,8 @@ export type ErrorCode =
   | 'FORBIDDEN'
   | 'RATE_LIMITED'
   | 'PAYLOAD_TOO_LARGE'
+  /** The registry could not be reached, or did not answer in time. */
+  | 'UNAVAILABLE'
   | 'INTERNAL';
 
 export interface ErrorOptions {

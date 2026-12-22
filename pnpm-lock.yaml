@@ -121,6 +121,45 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
+  packages/cli:
+    dependencies:
+      '@eventschema/codegen':
+        specifier: workspace:*
+        version: link:../codegen
+      '@eventschema/compatibility':
+        specifier: workspace:*
+        version: link:../compatibility
+      '@eventschema/core':
+        specifier: workspace:*
+        version: link:../core
+      '@eventschema/governance':
+        specifier: workspace:*
+        version: link:../governance
+      '@eventschema/graph':
+        specifier: workspace:*
+        version: link:../graph
+      '@eventschema/impact-analysis':
+        specifier: workspace:*
+        version: link:../impact-analysis
+      '@eventschema/registry':
+        specifier: workspace:*
+        version: link:../registry
+      '@eventschema/schema-engine':
+        specifier: workspace:*
+        version: link:../schema-engine
+      '@eventschema/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      '@eventschema/validation':
+        specifier: workspace:*
+        version: link:../validation
+      commander:
+        specifier: ^15.1.0
+        version: 15.1.0
+      tinyglobby:
+        specifier: ^0.2.17
+        version: 0.2.17
+
   packages/codegen:
     dependencies:
       '@eventschema/core':
@@ -213,6 +252,30 @@ importers:
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
+
+  packages/sdk:
+    dependencies:
+      '@eventschema/compatibility':
+        specifier: workspace:*
+        version: link:../compatibility
+      '@eventschema/core':
+        specifier: workspace:*
+        version: link:../core
+      '@eventschema/governance':
+        specifier: workspace:*
+        version: link:../governance
+      '@eventschema/graph':
+        specifier: workspace:*
+        version: link:../graph
+      '@eventschema/impact-analysis':
+        specifier: workspace:*
+        version: link:../impact-analysis
+      '@eventschema/registry':
+        specifier: workspace:*
+        version: link:../registry
+      '@eventschema/validation':
+        specifier: workspace:*
+        version: link:../validation
 
   packages/storage-postgres:
     dependencies:
@@ -1158,6 +1221,10 @@ packages:
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
+
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
+    engines: {node: '>=22.12.0'}
 
   content-disposition@3.1.0:
     resolution: {integrity: sha512-6lwVDK9bsenmMu7hxcLuUiu+FzFBDAdfQR1LKbE+SCo7/Qfpm2NG8X9f8AJgumfoVID/4r1stSxcmCeiT7pfkQ==}
@@ -2426,6 +2493,8 @@ snapshots:
   buffer-from@1.1.2: {}
 
   chai@6.3.0: {}
+
+  commander@15.1.0: {}
 
   content-disposition@3.1.0: {}
 

@@ -259,3 +259,28 @@ export function variantLabel(schema: UniversalSchema, node: SchemaNode, index: n
   const target = resolveNode(schema, node);
   return target.kind === 'object' || target.kind === 'union' ? `variant ${index + 1}` : describeType(target);
 }
+
+/** One field as people read it, in a list or a table. */
+export interface FieldSummary {
+  path: string;
+  name: string;
+  type: string;
+  required: boolean;
+  nullable: boolean;
+  deprecated: boolean;
+  description: string | null;
+  depth: number;
+}
+
+export function summariseFields(schema: UniversalSchema, limit = 2000): FieldSummary[] {
+  return listFields(schema, limit).map(({ path, field, node, depth }) => ({
+    path,
+    name: field.name,
+    type: describeType({ ...field.schema, nullable: false }),
+    required: field.required,
+    nullable: node.nullable === true,
+    deprecated: field.deprecated === true || node.deprecated === true,
+    description: field.description ?? field.schema.description ?? node.description ?? null,
+    depth,
+  }));
+}

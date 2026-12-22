@@ -20,6 +20,7 @@ export const STATUS: Record<ErrorCode, number> = {
   GOVERNANCE_VIOLATION: 422,
   RATE_LIMITED: 429,
   INTERNAL: 500,
+  UNAVAILABLE: 503,
 };
 
 /** Every error leaves the API in the same shape, whoever raised it. */

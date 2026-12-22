@@ -13,6 +13,9 @@
     }
   },
   "overrides": [
-    { "includes": ["**/test/**"], "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } } }
+    {
+      "includes": ["**/test/**", "tests/**"],
+      "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
+    }
   ]
 }

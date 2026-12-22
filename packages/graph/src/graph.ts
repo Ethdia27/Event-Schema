@@ -1,13 +1,16 @@
 import { compareStrings, type Dependency, type DependencyRole, EventSchemaError } from '@eventschema/core';
 import type {
+  Counted,
   DependencyFilter,
   DownstreamService,
   GraphEdge,
   GraphEvent,
   GraphInput,
+  GraphInsights,
   GraphNode,
   GraphService,
   GraphView,
+  UsageSummary,
   VersionLag,
   ViewQuery,
 } from './types.js';
@@ -402,6 +405,44 @@ export class EventGraph {
         currentVersion: this.currentVersion(key),
         versions: event.versions.length,
       },
+    };
+  }
+
+  /** Everything that deserves attention, each list cut off at `limit`. */
+  insights(filter: DependencyFilter = {}, limit = 200): GraphInsights {
+    const counted = <T, R>(items: readonly T[], map: (item: T) => R): Counted<R> => ({
+      total: items.length,
+      data: items.slice(0, limit).map(map),
+    });
+    const name = ({ namespace, name: event }: { namespace: string; name: string }) => ({
+      namespace,
+      name: event,
+    });
+    const usage = (d: Dependency): UsageSummary => ({
+      service: d.service.name,
+      event: `${d.namespace}/${d.event}`,
+      role: d.role,
+      environment: d.environment,
+    });
+    const unregistered = new Map(
+      this.unregisteredEvents().map((d) => {
+        const event = { namespace: d.namespace, name: d.event };
+        return [eventKey(event), event];
+      }),
+    );
+    return {
+      eventsWithoutConsumers: counted(this.eventsWithoutConsumers(filter), name),
+      eventsWithoutProducers: counted(this.eventsWithoutProducers(filter), name),
+      unregisteredEvents: counted([...unregistered.values()], name),
+      outdatedServices: counted(this.lagging(filter), ({ dependency, ...versions }) => ({
+        ...usage(dependency),
+        ...versions,
+      })),
+      deprecatedUsage: counted(this.usingDeprecated(filter), ({ dependency, versions }) => ({
+        ...usage(dependency),
+        versions,
+      })),
+      cycles: counted(this.cycles(filter), (cycle) => cycle),
     };
   }
 }

@@ -2,6 +2,8 @@ import type {
   Deprecation,
   Expression,
   FormatOptions,
+  SchemaRecord,
+  SchemaVersionRecord,
   ValidationOutcome,
   VersionState,
 } from '@eventschema/core';
@@ -27,6 +29,21 @@ export interface ResolvedSchema {
   fingerprint: string;
   state: VersionState;
   deprecation: Deprecation | null;
+}
+
+export function toResolvedSchema(schema: SchemaRecord, version: SchemaVersionRecord): ResolvedSchema {
+  return {
+    id: schema.id,
+    namespace: schema.namespace,
+    event: schema.name,
+    version: version.version,
+    format: schema.format,
+    source: version.source,
+    formatOptions: version.formatOptions,
+    fingerprint: version.fingerprint,
+    state: version.state,
+    deprecation: version.deprecation,
+  };
 }
 
 export interface SchemaResolver {

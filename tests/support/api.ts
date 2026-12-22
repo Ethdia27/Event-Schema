@@ -70,4 +70,10 @@ export async function createApi(options: Partial<AppOptions> & { store?: Registr
     },
   };
 }
+/** The same API, listening on a free port of this machine. */
+export async function startApi(options: Parameters<typeof createApi>[0] = {}) {
+  const api = await createApi(options);
+  const url = await api.app.listen({ port: 0, host: '127.0.0.1' });
+  return { ...api, url };
+}
 export type Api = Awaited<ReturnType<typeof createApi>>;
