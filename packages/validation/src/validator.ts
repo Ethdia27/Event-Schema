@@ -134,6 +134,11 @@ export class EventValidator {
     return { result: await this.validate(ref, undefined, overrides), payload: undefined };
   }
 
+  /** Encodes a payload for the wire, the way the format of the schema does it. Throws if it does not fit. */
+  encode(schema: ResolvedSchema, payload: unknown): Uint8Array {
+    return this.#formats.codec(this.#prepare(schema, 'standard', false).parsed).encode(payload);
+  }
+
   /** Validates many payloads, and lets other work run in between. */
   async validateBatch(
     requests: readonly ValidationRequest[],

@@ -39,6 +39,24 @@
     },
     {
       "path": "packages/cli"
+    },
+    {
+      "path": "packages/integrations/messaging"
+    },
+    {
+      "path": "packages/integrations/kafka"
+    },
+    {
+      "path": "packages/integrations/rabbitmq"
+    },
+    {
+      "path": "packages/integrations/nats"
+    },
+    {
+      "path": "packages/integrations/eventbridge"
+    },
+    {
+      "path": "packages/integrations/pubsub"
     }
   ]
 }

@@ -1,0 +1,45 @@
+{
+  "name": "@eventschema/kafka",
+  "version": "0.1.0",
+  "description": "EventSchema for Kafka producers and consumers",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethdia27/Event-Schema.git",
+    "directory": "packages/integrations/kafka"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@eventschema/messaging": "workspace:*"
+  },
+  "peerDependencies": {
+    "kafkajs": "^2.2.4"
+  },
+  "peerDependenciesMeta": {
+    "kafkajs": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "kafkajs": "^2.2.4"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "@eventschema/messaging",
+  "version": "0.1.0",
+  "description": "Transport-independent validation, identification and usage reporting for event messages",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethdia27/Event-Schema.git",
+    "directory": "packages/integrations/messaging"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@eventschema/core": "workspace:*",
+    "@eventschema/registry": "workspace:*",
+    "@eventschema/sdk": "workspace:*",
+    "@eventschema/validation": "workspace:*"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "@eventschema/eventbridge",
+  "version": "0.1.0",
+  "description": "EventSchema for Amazon EventBridge",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethdia27/Event-Schema.git",
+    "directory": "packages/integrations/eventbridge"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@eventschema/messaging": "workspace:*"
+  },
+  "peerDependencies": {
+    "@aws-sdk/client-eventbridge": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@aws-sdk/client-eventbridge": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@aws-sdk/client-eventbridge": "^3.1195.0",
+    "@aws-sdk/client-sqs": "^3.1195.0"
+  }
+}
