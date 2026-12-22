@@ -90,7 +90,7 @@ export class ServiceUseCases extends UseCases {
   /** Registers a service, or updates it when the name is already known. */
   async save(input: ServiceInput): Promise<{ service: ServiceRecord; created: boolean }> {
     this.require('service:write');
-    assertSlug(input.name, 'Service name');
+    assertServiceName(input.name);
     return this.transaction(async (session) => {
       const { name, ...rest } = input;
       const patch: Partial<ServiceRecord> = Object.fromEntries(
@@ -347,7 +347,7 @@ export class ServiceUseCases extends UseCases {
       if (origin !== 'registered' || existing.origin === 'registered') return existing;
       return (await session.services.update(existing.id, { origin, updatedAt: this.now() }))!;
     }
-    assertSlug(name, 'Service name');
+    assertServiceName(name);
     return session.services.insertIfAbsent({
       ...this.#newService(name, origin, this.now()),
       application: application ?? null,
@@ -564,6 +564,12 @@ export class ServiceUseCases extends UseCases {
       });
     });
   }
+}
+
+/** Names must not look like ids, since both are accepted wherever a service is mentioned. */
+function assertServiceName(name: string): void {
+  if (name.startsWith('svc_')) throw notFound(`Service ${name}`);
+  assertSlug(name, 'Service name');
 }
 
 async function findService(session: StoreSession, nameOrId: string): Promise<ServiceRecord> {

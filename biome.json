@@ -11,5 +11,8 @@
       "style": { "noNonNullAssertion": "off", "useNodejsImportProtocol": "error" },
       "suspicious": { "noThenProperty": "off", "noExplicitAny": "warn", "noControlCharactersInRegex": "off" }
     }
-  }
+  },
+  "overrides": [
+    { "includes": ["**/test/**"], "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } } }
+  ]
 }

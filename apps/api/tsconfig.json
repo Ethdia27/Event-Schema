@@ -1,0 +1,41 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../packages/codegen"
+    },
+    {
+      "path": "../../packages/compatibility"
+    },
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/governance"
+    },
+    {
+      "path": "../../packages/graph"
+    },
+    {
+      "path": "../../packages/impact-analysis"
+    },
+    {
+      "path": "../../packages/registry"
+    },
+    {
+      "path": "../../packages/schema-engine"
+    },
+    {
+      "path": "../../packages/storage-postgres"
+    },
+    {
+      "path": "../../packages/validation"
+    }
+  ]
+}

@@ -30,6 +30,9 @@
     },
     {
       "path": "packages/codegen"
+    },
+    {
+      "path": "apps/api"
     }
   ]
 }
