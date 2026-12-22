@@ -429,7 +429,9 @@ export class ServiceUseCases extends UseCases {
         ...(service ? { serviceId: service.id } : {}),
       });
       const names = new Map((await session.services.list()).map((s) => [s.id, s.name]));
-      return rows.map((row) => ({ ...row, service: names.get(row.serviceId) ?? row.serviceId }));
+      return rows.flatMap((row) =>
+        names.has(row.serviceId) ? [{ ...row, service: names.get(row.serviceId)! }] : [],
+      );
     });
   }
 

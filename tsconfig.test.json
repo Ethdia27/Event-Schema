@@ -4,9 +4,7 @@
     "noEmit": true,
     "composite": false,
     "incremental": false,
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "rootDir": ".",
     "paths": {
       "@eventschema/*": [
@@ -16,14 +14,6 @@
       ]
     }
   },
-  "include": [
-    "packages/**/test/**/*.ts",
-    "apps/*/test/**/*.ts",
-    "tests/**/*.ts",
-    "vitest.config.ts"
-  ],
-  "exclude": [
-    "**/node_modules",
-    "**/dist"
-  ]
+  "include": ["packages/**/test/**/*.ts", "apps/*/test/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
+  "exclude": ["**/node_modules", "**/dist"]
 }

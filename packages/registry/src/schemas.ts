@@ -268,7 +268,6 @@ export class SchemaUseCases extends UseCases {
     const draft = await this.#draft(session, key, input);
     const governance = await this.#govern(session, { stage: 'schema.register', schema: draft });
     if (!governance.allowed) throw governanceError(governance);
-    await ensureNamespace(session, key.namespace, this.now());
     await ensureEvent(session, key.namespace, key.name, this.now());
     const schema = await session.schemas.insertIfAbsent(draft);
     // Someone else may have registered the event a moment ago; this is then a new version of theirs.
@@ -1043,7 +1042,7 @@ export async function ensureNamespace(session: StoreSession, name: string, now: 
   });
 }
 
-/** Makes sure that an event can be referred to. */
+/** Makes sure that an event, and the namespace it lives in, can be referred to. */
 export async function ensureEvent(
   session: StoreSession,
   namespace: string,
@@ -1051,5 +1050,6 @@ export async function ensureEvent(
   now: string,
 ): Promise<void> {
   if (await session.events.find({ namespace, name })) return;
+  await ensureNamespace(session, namespace, now);
   await session.events.insertIfAbsent({ id: createId('evt'), namespace, name, createdAt: now });
 }

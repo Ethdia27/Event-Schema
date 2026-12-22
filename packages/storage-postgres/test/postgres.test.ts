@@ -1,0 +1,187 @@
+import { createId } from '@eventschema/core';
+import { connectPostgres, migratePostgres } from '@eventschema/storage-postgres';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createTestRegistry, objectSchema, type TestRegistry } from '../../../tests/support/registry.js';
+import { describeStore } from '../../../tests/support/store-contract.js';
+import { createServerDatabase, openTestDatabase, SERVER, type TestDatabase } from './setup.js';
+
+describeStore(SERVER ? 'PostgreSQL' : 'PGlite', async () => (await openTestDatabase()).store);
+
+const SOURCE = objectSchema({ id: 'string' });
+
+describe('database rules', () => {
+  let db: TestDatabase;
+  let r: TestRegistry;
+  let rival: TestRegistry;
+
+  beforeAll(async () => {
+    db = await openTestDatabase();
+    r = await createTestRegistry({ store: db.store, slug: 'acme' });
+    rival = await createTestRegistry({ store: db.store, slug: 'rival' });
+    await r.schemas.register({ event: 'order.created', source: SOURCE, description: 'private' });
+    await r.services.reportUsage({
+      service: 'billing',
+      environment: 'production',
+      items: [{ event: 'order.created', role: 'consumer', version: 1, messageCount: 1 }],
+    });
+    await r.organisation.createApiKey({ name: 'k', role: 'viewer' });
+  });
+  afterAll(() => db.store.close());
+
+  const inTransaction = async (organisationId: string | null, text: string) => {
+    await db.query('BEGIN');
+    try {
+      if (organisationId) await db.query(`SELECT set_config('app.org_id', $1, true)`, [organisationId]);
+      return await db.query(text);
+    } finally {
+      await db.query('ROLLBACK');
+    }
+  };
+
+  it('uses a role that row-level security applies to', async () => {
+    expect(await db.store.bypassesRowSecurity()).toBe(false);
+  });
+
+  it('hides every tenant table from queries that forget the organisation', async () => {
+    const tables = await db.query(
+      `SELECT c.relname AS name, c.relrowsecurity AND c.relforcerowsecurity AS protected
+       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname = 'public' AND c.relkind = 'r' ORDER BY 1`,
+    );
+    // Users belong to no organisation. Any other table added without protection fails here.
+    expect(tables.filter((x) => !x.protected).map((x) => x.name)).toEqual(['users']);
+    for (const { name } of tables.filter((x) => x.protected)) {
+      expect(await inTransaction(null, `SELECT * FROM "${name}"`), String(name)).toEqual([]);
+      const own = await inTransaction(r.organisationId, `SELECT * FROM "${name}"`);
+      const foreign = await inTransaction(rival.organisationId, `SELECT * FROM "${name}"`);
+      expect(
+        own.every((row) => (row.org_id ?? row.id) === r.organisationId),
+        String(name),
+      ).toBe(true);
+      expect(
+        foreign.every((row) => (row.org_id ?? row.id) === rival.organisationId),
+        String(name),
+      ).toBe(true);
+    }
+    expect(await inTransaction(r.organisationId, 'SELECT * FROM schemas')).toHaveLength(1);
+  });
+
+  it('refuses rows written on behalf of another organisation', async () => {
+    const insert = `INSERT INTO events (org_id, id, namespace, name, created_at) VALUES ('${r.organisationId}', '${createId('evt')}', 'default', 'x.y', now())`;
+    await expect(inTransaction(rival.organisationId, insert)).rejects.toThrow(/row-level security/);
+    // Updates and deletes of foreign rows find nothing to change.
+    expect(
+      await inTransaction(rival.organisationId, `UPDATE schemas SET description = 'x' RETURNING id`),
+    ).toEqual([]);
+    expect(await inTransaction(rival.organisationId, 'DELETE FROM observations RETURNING id')).toEqual([]);
+  });
+
+  it('protects versions and the audit log from direct changes', async () => {
+    const run = (text: string) => inTransaction(r.organisationId, text);
+    await expect(run(`UPDATE schema_versions SET source = '{}'`)).rejects.toThrow(/immutable/);
+    await expect(run('DELETE FROM schema_versions')).rejects.toThrow(/immutable/);
+    await expect(run('DELETE FROM audit_log')).rejects.toThrow(/audit log/);
+    await expect(run(`UPDATE audit_log SET action = 'x'`)).rejects.toThrow(/audit log/);
+    expect(await run(`UPDATE schema_versions SET changelog = 'ok' RETURNING changelog`)).toEqual([
+      { changelog: 'ok' },
+    ]);
+  });
+
+  it('explains input that cannot be stored', async () => {
+    await expect(r.services.save({ name: 'x', description: 'a\u0000b' })).rejects.toMatchObject({
+      code: 'INVALID_INPUT',
+    });
+  });
+
+  it('runs the full life of a schema', async () => {
+    const { schema } = await r.schemas.register({ event: 'cart.closed', source: SOURCE });
+    await r.organisation.savePolicy({
+      name: 'review',
+      type: 'breaking_changes',
+      enforcement: 'require_approval',
+    });
+    const pending = await r
+      .as('developer', 'dev')
+      .schemas.submitVersion('cart.closed', { source: objectSchema({ id: 'string', user: 'string' }) });
+    await r.schemas.decide(pending.approval!.id, 'approve');
+    await r.organisation.deletePolicy('review');
+    await r.services.declare('web', 'production', [{ event: 'cart.closed', role: 'producer', version: 2 }]);
+    expect(
+      (await r.services.impact('cart.closed', { source: objectSchema({ user: 'integer' }) })).status,
+    ).toBe('breaking');
+    await r.services.delete('web');
+    await r.schemas.deprecate('cart.closed');
+    await r.schemas.delete(schema.id);
+    r.advance(24 * 31);
+    await r.schemas.purge(schema.id);
+    const { data } = await r.organisation.auditLog({ targetId: schema.id });
+    expect(data.map((a) => a.action)).toEqual([
+      'schema.purged',
+      'schema.deleted',
+      'schema.deprecated',
+      'version.approved',
+      'version.submitted',
+      'version.published',
+      'schema.registered',
+    ]);
+    expect(await r.organisation.overview()).toMatchObject({
+      schemas: { total: 1 },
+      services: { observedOnly: 1 },
+    });
+  });
+
+  it('reports usage in parallel without losing any', async () => {
+    const items = ['a.a', 'b.b', 'c.c', 'd.d'].map((event) => ({
+      event,
+      role: 'consumer' as const,
+      messageCount: 1,
+    }));
+    await Promise.all(
+      Array.from({ length: 20 }, (_, i) =>
+        r.services.reportUsage({
+          service: 'parallel',
+          environment: 'production',
+          items: i % 2 ? items : items.toReversed(),
+        }),
+      ),
+    );
+    const dependencies = await r.services.dependencies({ service: 'parallel' });
+    expect(dependencies.map((d) => d.observed[0]!.messageCount)).toEqual([20, 20, 20, 20]);
+  });
+});
+
+describe.runIf(SERVER)('PostgreSQL server', () => {
+  it('lets several processes migrate at the same time', async () => {
+    const { connectionString, drop } = await createServerDatabase(SERVER!);
+    await Promise.all(Array.from({ length: 4 }, () => migratePostgres({ connectionString })));
+    await migratePostgres({ connectionString });
+    const store = connectPostgres({ connectionString });
+    await store.ping();
+    expect(await store.system.listOrganisations()).toEqual([]);
+    await store.close();
+    await drop();
+  });
+
+  it('registers one event from many connections exactly once', async () => {
+    const db = await openTestDatabase();
+    const r = await createTestRegistry({ store: db.store });
+    const results = await Promise.all(
+      Array.from({ length: 12 }, (_, i) =>
+        r.schemas.register({
+          event: 'x.y',
+          source: i % 3 === 0 ? SOURCE : objectSchema({ id: 'string', [`f${i}?`]: 'string' }),
+        }),
+      ),
+    );
+    const { data } = await r.schemas.versions('x.y');
+    expect(new Set(results.map((x) => x.schema.id)).size).toBe(1);
+    expect(data.map((v) => v.version)).toEqual([9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    await db.store.close();
+  });
+
+  it('fails the health check when the server cannot be reached', async () => {
+    const store = connectPostgres({ connectionString: 'postgres://nobody@127.0.0.1:1/none' });
+    await expect(store.ping()).rejects.toThrow();
+    await store.close();
+  });
+});
