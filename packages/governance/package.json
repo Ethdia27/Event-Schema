@@ -1,0 +1,35 @@
+{
+  "name": "@eventschema/governance",
+  "version": "0.1.0",
+  "description": "Policy evaluation for event schemas, versions, deprecations and dependencies",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethdia27/Event-Schema.git",
+    "directory": "packages/governance"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@eventschema/core": "workspace:*",
+    "@eventschema/compatibility": "workspace:*"
+  }
+}

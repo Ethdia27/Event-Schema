@@ -9,6 +9,18 @@
     },
     {
       "path": "packages/compatibility"
+    },
+    {
+      "path": "packages/validation"
+    },
+    {
+      "path": "packages/governance"
+    },
+    {
+      "path": "packages/graph"
+    },
+    {
+      "path": "packages/impact-analysis"
     }
   ]
 }

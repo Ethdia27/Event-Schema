@@ -50,6 +50,33 @@ importers:
 
   packages/core: {}
 
+  packages/governance:
+    dependencies:
+      '@eventschema/compatibility':
+        specifier: workspace:*
+        version: link:../compatibility
+      '@eventschema/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/graph:
+    dependencies:
+      '@eventschema/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/impact-analysis:
+    dependencies:
+      '@eventschema/compatibility':
+        specifier: workspace:*
+        version: link:../compatibility
+      '@eventschema/core':
+        specifier: workspace:*
+        version: link:../core
+      '@eventschema/graph':
+        specifier: workspace:*
+        version: link:../graph
+
   packages/schema-engine:
     dependencies:
       '@eventschema/core':
@@ -70,6 +97,18 @@ importers:
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
+
+  packages/validation:
+    dependencies:
+      '@eventschema/compatibility':
+        specifier: workspace:*
+        version: link:../compatibility
+      '@eventschema/core':
+        specifier: workspace:*
+        version: link:../core
+      '@eventschema/schema-engine':
+        specifier: workspace:*
+        version: link:../schema-engine
 
 packages:
 

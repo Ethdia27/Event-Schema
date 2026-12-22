@@ -39,3 +39,22 @@ export function assertSlug(value: string, label: string): void {
     });
   }
 }
+
+/** Matches names against patterns in which `*` stands for any text. */
+export function matchesName(patterns: readonly string[] | undefined, name: string): boolean {
+  if (!patterns || patterns.length === 0) return true;
+  return patterns.some((pattern) => {
+    const parts = pattern.split('*');
+    if (parts.length === 1) return pattern === name;
+    const [first, last] = [parts[0]!, parts.at(-1)!];
+    if (name.length < first.length + last.length || !name.startsWith(first) || !name.endsWith(last))
+      return false;
+    let at = first.length;
+    for (const part of parts.slice(1, -1)) {
+      const found = name.indexOf(part, at);
+      if (found === -1) return false;
+      at = found + part.length;
+    }
+    return at <= name.length - last.length;
+  });
+}
