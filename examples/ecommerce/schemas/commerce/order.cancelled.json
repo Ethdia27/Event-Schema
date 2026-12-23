@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "order.cancelled",
+  "description": "An order will not be fulfilled. Reserved stock can be released.",
+  "type": "object",
+  "properties": {
+    "order_id": { "type": "string", "format": "uuid" },
+    "reason": { "type": "string", "enum": ["customer_request", "payment_failed", "out_of_stock", "fraud"] },
+    "cancelled_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["order_id", "reason", "cancelled_at"]
+}

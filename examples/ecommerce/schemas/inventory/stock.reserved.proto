@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package shop.inventory;
+
+// Units were set aside for an order.
+message StockReserved {
+  string order_id = 1;
+  repeated Reservation reservations = 2;
+  // Warehouse that holds the units.
+  string warehouse = 3;
+  int64 expires_at_ms = 4;
+
+  message Reservation {
+    string sku = 1;
+    int32 quantity = 2;
+  }
+}

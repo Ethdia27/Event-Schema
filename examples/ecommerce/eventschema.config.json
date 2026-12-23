@@ -1,0 +1,10 @@
+{
+  "registry": "./eventschema.registry.json",
+  "schemas": [
+    { "files": "schemas/commerce/*.json", "namespace": "commerce", "owner": "commerce", "tags": ["core"] },
+    { "files": "schemas/payments/*.avsc", "namespace": "payments", "owner": "payments", "tags": ["core"] },
+    { "files": "schemas/inventory/*.proto", "namespace": "inventory", "owner": "fulfilment" },
+    { "files": "schemas/logistics/*.json", "namespace": "logistics", "owner": "fulfilment" },
+    { "files": "schemas/identity/*.yaml", "namespace": "identity", "owner": "identity", "tags": ["pii"] }
+  ]
+}

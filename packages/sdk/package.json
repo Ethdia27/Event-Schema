@@ -1,0 +1,44 @@
+{
+  "name": "@eventschema/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript client for EventSchema: register, retrieve and validate event schemas",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethdia27/Event-Schema.git",
+    "directory": "packages/sdk"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "default": "./dist/browser.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@eventschema/core": "workspace:*",
+    "@eventschema/compatibility": "workspace:*",
+    "@eventschema/governance": "workspace:*",
+    "@eventschema/graph": "workspace:*",
+    "@eventschema/impact-analysis": "workspace:*",
+    "@eventschema/registry": "workspace:*",
+    "@eventschema/validation": "workspace:*"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "record",
+  "name": "PaymentCaptured",
+  "namespace": "shop.payments",
+  "doc": "Money for an order was received.",
+  "fields": [
+    { "name": "payment_id", "type": "string", "doc": "Identifies the payment at the provider." },
+    { "name": "order_id", "type": "string" },
+    { "name": "amount_minor", "type": "long", "doc": "Amount in the smallest unit of the currency." },
+    { "name": "currency", "type": { "type": "enum", "name": "Currency", "symbols": ["EUR", "GBP", "USD"] } },
+    { "name": "method", "type": "string", "default": "card" },
+    { "name": "captured_at", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

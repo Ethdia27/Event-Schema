@@ -1,0 +1,62 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/schema-engine"
+    },
+    {
+      "path": "packages/compatibility"
+    },
+    {
+      "path": "packages/validation"
+    },
+    {
+      "path": "packages/governance"
+    },
+    {
+      "path": "packages/graph"
+    },
+    {
+      "path": "packages/impact-analysis"
+    },
+    {
+      "path": "packages/registry"
+    },
+    {
+      "path": "packages/storage-postgres"
+    },
+    {
+      "path": "packages/codegen"
+    },
+    {
+      "path": "apps/api"
+    },
+    {
+      "path": "packages/sdk"
+    },
+    {
+      "path": "packages/cli"
+    },
+    {
+      "path": "packages/integrations/messaging"
+    },
+    {
+      "path": "packages/integrations/kafka"
+    },
+    {
+      "path": "packages/integrations/rabbitmq"
+    },
+    {
+      "path": "packages/integrations/nats"
+    },
+    {
+      "path": "packages/integrations/eventbridge"
+    },
+    {
+      "path": "packages/integrations/pubsub"
+    }
+  ]
+}

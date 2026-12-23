@@ -1,0 +1,40 @@
+{
+  "name": "@eventschema/docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Documentation of EventSchema",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-eventbridge": "^3.1195.0",
+    "@eventschema/api": "workspace:*",
+    "@eventschema/cli": "workspace:*",
+    "@eventschema/codegen": "workspace:*",
+    "@eventschema/compatibility": "workspace:*",
+    "@eventschema/eventbridge": "workspace:*",
+    "@eventschema/governance": "workspace:*",
+    "@eventschema/kafka": "workspace:*",
+    "@eventschema/messaging": "workspace:*",
+    "@eventschema/nats": "workspace:*",
+    "@eventschema/pubsub": "workspace:*",
+    "@eventschema/rabbitmq": "workspace:*",
+    "@eventschema/registry": "workspace:*",
+    "@eventschema/schema-engine": "workspace:*",
+    "@eventschema/sdk": "workspace:*",
+    "@eventschema/storage-postgres": "workspace:*",
+    "@eventschema/validation": "workspace:*",
+    "@google-cloud/pubsub": "^6.5.2",
+    "@nats-io/jetstream": "^3.5.0",
+    "@nats-io/transport-node": "^3.5.0",
+    "amqplib": "^2.4.4",
+    "kafkajs": "^2.2.4",
+    "vitepress": "2.0.0-alpha.21",
+    "zod": "^4.6.7"
+  }
+}

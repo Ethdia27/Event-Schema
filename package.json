@@ -1,0 +1,44 @@
+{
+  "name": "eventschema-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Universal event schema registry and governance infrastructure",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b && pnpm --filter @eventschema/dashboard build",
+    "build:packages": "tsc -b",
+    "clean": "tsc -b --clean",
+    "typecheck": "tsc -b && tsc -p tsconfig.test.json && tsc -p apps/dashboard",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:all": "node --env-file=tests/services.env node_modules/vitest/vitest.mjs run",
+    "services:up": "docker compose --file tests/services.yml up --detach --wait",
+    "services:down": "docker compose --file tests/services.yml down --volumes",
+    "bench": "node tests/benchmarks/run.mjs",
+    "licences": "node scripts/check-licences.mjs",
+    "docs:dev": "pnpm --filter @eventschema/docs dev",
+    "docs:build": "pnpm --filter @eventschema/docs build",
+    "docs:generate": "node apps/docs/scripts/generate.mjs",
+    "docs:check": "node apps/docs/scripts/check.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "avsc": "^5.7.9",
+    "fast-check": "^5.0.1",
+    "protobufjs": "^8.8.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

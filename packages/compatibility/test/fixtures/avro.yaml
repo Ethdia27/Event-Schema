@@ -1,0 +1,188 @@
+- name: add field with default
+  before: { type: record, name: E, fields: [{ name: a, type: string }] }
+  after: { type: record, name: E, fields: [{ name: a, type: string }, { name: b, type: int, default: 0 }] }
+  backward: ok
+  forward: ok
+  changes: [field_added b]
+
+- name: add field without default
+  before: { type: record, name: E, fields: [{ name: a, type: string }] }
+  after: { type: record, name: E, fields: [{ name: a, type: string }, { name: b, type: int }] }
+  backward: broken
+  forward: ok
+  changes: [field_added b]
+
+- name: add nullable field without default is breaking, unlike in JSON Schema
+  before: { type: record, name: E, fields: [{ name: a, type: string }] }
+  after: { type: record, name: E, fields: [{ name: a, type: string }, { name: b, type: ['null', int] }] }
+  backward: broken
+  forward: ok
+  changes: [field_added b]
+
+- name: remove field with default
+  before: { type: record, name: E, fields: [{ name: a, type: string }, { name: zz, type: int, default: 0 }] }
+  after: { type: record, name: E, fields: [{ name: a, type: string }] }
+  backward: ok
+  forward: ok
+  changes: [field_removed zz]
+
+- name: remove field without default
+  before: { type: record, name: E, fields: [{ name: a, type: string }, { name: zz, type: int }] }
+  after: { type: record, name: E, fields: [{ name: a, type: string }] }
+  backward: ok
+  forward: broken
+  changes: [field_removed zz]
+
+- name: reorder fields
+  before: { type: record, name: E, fields: [{ name: a, type: string }, { name: b, type: int }] }
+  after: { type: record, name: E, fields: [{ name: b, type: int }, { name: a, type: string }] }
+  backward: ok
+  forward: ok
+  changes: []
+
+- name: rename with alias
+  before: { type: record, name: E, fields: [{ name: customer, type: string }] }
+  after: { type: record, name: E, fields: [{ name: buyer, type: string, aliases: [customer] }] }
+  backward: ok
+  forward: broken
+  changes: [field_renamed buyer]
+
+- name: rename with alias and defaults loses data in old readers
+  before: { type: record, name: E, fields: [{ name: customer, type: string, default: '' }] }
+  after: { type: record, name: E, fields: [{ name: buyer, type: string, default: '', aliases: [customer] }] }
+  backward: ok
+  forward: warning
+  changes: [field_renamed buyer]
+
+- name: rename without alias
+  before: { type: record, name: E, fields: [{ name: customer_id, type: string }] }
+  after: { type: record, name: E, fields: [{ name: customerId, type: string }] }
+  backward: broken
+  forward: broken
+  changes: [field_renamed customerId]
+
+- name: promote int to long
+  before: { type: record, name: E, fields: [{ name: a, type: int }] }
+  after: { type: record, name: E, fields: [{ name: a, type: long }] }
+  backward: ok
+  forward: broken
+  changes: [type_changed a]
+
+- name: promote long to double loses precision
+  before: { type: record, name: E, fields: [{ name: a, type: long }] }
+  after: { type: record, name: E, fields: [{ name: a, type: double }] }
+  backward: warning
+  forward: broken
+  changes: [type_changed a]
+
+- name: string and bytes are interchangeable
+  before: { type: record, name: E, fields: [{ name: a, type: string }] }
+  after: { type: record, name: E, fields: [{ name: a, type: bytes }] }
+  backward: ok
+  forward: ok
+  changes: [type_changed a]
+
+- name: incompatible type change
+  before: { type: record, name: E, fields: [{ name: a, type: string }] }
+  after: { type: record, name: E, fields: [{ name: a, type: int }] }
+  backward: broken
+  forward: broken
+  changes: [type_changed a]
+
+- name: allow null
+  before: { type: record, name: E, fields: [{ name: a, type: string }] }
+  after: { type: record, name: E, fields: [{ name: a, type: ['null', string] }] }
+  backward: ok
+  forward: broken
+  changes: [nullability_changed a]
+
+- name: add enum symbol without default
+  before: { type: record, name: E, fields: [{ name: s, type: { type: enum, name: S, symbols: [A, B] } }] }
+  after: { type: record, name: E, fields: [{ name: s, type: { type: enum, name: S, symbols: [A, B, C] } }] }
+  backward: ok
+  forward: broken
+  changes: [enum_value_added s]
+
+- name: add enum symbol when old readers have a default
+  before: { type: record, name: E, fields: [{ name: s, type: { type: enum, name: S, symbols: [A, B], default: A } }] }
+  after: { type: record, name: E, fields: [{ name: s, type: { type: enum, name: S, symbols: [A, B, C], default: A } }] }
+  backward: ok
+  forward: warning
+  changes: [enum_value_added s]
+
+- name: change unit of a timestamp decodes but means something else
+  before: { type: record, name: E, fields: [{ name: t, type: { type: long, logicalType: timestamp-millis } }] }
+  after: { type: record, name: E, fields: [{ name: t, type: { type: long, logicalType: timestamp-micros } }] }
+  backward: broken
+  forward: broken
+  changes: [type_changed t]
+
+- name: add logical type
+  before: { type: record, name: E, fields: [{ name: t, type: long }] }
+  after: { type: record, name: E, fields: [{ name: t, type: { type: long, logicalType: timestamp-millis } }] }
+  backward: warning
+  forward: warning
+  changes: [type_changed t]
+
+- name: change decimal scale
+  before: { type: record, name: E, fields: [{ name: d, type: { type: bytes, logicalType: decimal, precision: 9, scale: 2 } }] }
+  after: { type: record, name: E, fields: [{ name: d, type: { type: bytes, logicalType: decimal, precision: 9, scale: 3 } }] }
+  backward: broken
+  forward: broken
+  changes: [constraint_changed d]
+
+- name: increase decimal precision
+  before: { type: record, name: E, fields: [{ name: d, type: { type: bytes, logicalType: decimal, precision: 9, scale: 2 } }] }
+  after: { type: record, name: E, fields: [{ name: d, type: { type: bytes, logicalType: decimal, precision: 12, scale: 2 } }] }
+  backward: ok
+  forward: warning
+  changes: [constraint_changed d]
+
+- name: change size of a fixed type
+  before: { type: record, name: E, fields: [{ name: h, type: { type: fixed, name: H, size: 16 } }] }
+  after: { type: record, name: E, fields: [{ name: h, type: { type: fixed, name: H, size: 32 } }] }
+  backward: broken
+  forward: broken
+  changes: [constraint_changed h]
+
+- name: rename the record without alias
+  before: { type: record, name: E, fields: [] }
+  after: { type: record, name: F, fields: [] }
+  backward: broken
+  forward: broken
+  changes: [name_changed]
+
+- name: rename the record with alias
+  before: { type: record, name: E, namespace: n, fields: [] }
+  after: { type: record, name: F, namespace: n, aliases: [E], fields: [] }
+  backward: ok
+  forward: broken
+  changes: [name_changed]
+
+- name: add union branch
+  before: { type: record, name: E, fields: [{ name: u, type: [string, int] }] }
+  after: { type: record, name: E, fields: [{ name: u, type: [string, int, boolean] }] }
+  backward: ok
+  forward: broken
+  changes: [variant_added u<boolean>]
+
+- name: widen union branch
+  before: { type: record, name: E, fields: [{ name: u, type: [string, int] }] }
+  after: { type: record, name: E, fields: [{ name: u, type: [string, long] }] }
+  backward: ok
+  forward: broken
+  changes: [variant_added u<long>, variant_removed u<int>]
+
+- name: change values of a map
+  before: { type: record, name: E, fields: [{ name: m, type: { type: map, values: int } }] }
+  after: { type: record, name: E, fields: [{ name: m, type: { type: map, values: string } }] }
+  backward: broken
+  forward: broken
+  changes: ['type_changed m{}']
+
+- name: recursive record
+  before: { type: record, name: N, fields: [{ name: v, type: int }, { name: next, type: ['null', N], default: null }] }
+  after: { type: record, name: N, fields: [{ name: v, type: long }, { name: next, type: ['null', N], default: null }] }
+  backward: ok
+  forward: broken
+  changes: [type_changed v]

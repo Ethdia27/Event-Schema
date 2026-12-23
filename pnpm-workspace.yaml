@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+  - packages/integrations/*
+  - apps/*
+  - examples/*
+  - tests
+
+overrides:
+  # drizzle-kit still loads a version whose development server answers to any web page.
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0

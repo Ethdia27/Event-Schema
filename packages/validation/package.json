@@ -1,0 +1,36 @@
+{
+  "name": "@eventschema/validation",
+  "version": "0.1.0",
+  "description": "Runtime, batch and streaming event validation with version resolution, custom rules and statistics",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethdia27/Event-Schema.git",
+    "directory": "packages/validation"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@eventschema/core": "workspace:*",
+    "@eventschema/schema-engine": "workspace:*",
+    "@eventschema/compatibility": "workspace:*"
+  }
+}

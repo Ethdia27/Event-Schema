@@ -1,0 +1,184 @@
+# Sources are message bodies unless they contain a syntax line.
+- name: add field
+  before: string a = 1;
+  after: string a = 1; int32 b = 2;
+  backward: ok
+  forward: ok
+  changes: [field_added b]
+
+- name: remove field and reserve its number
+  before: string a = 1; int32 zz = 2;
+  after: string a = 1; reserved 2; reserved "zz";
+  backward: ok
+  forward: ok
+  changes: [field_removed zz]
+
+- name: remove field without reserving its number
+  before: string a = 1; int32 zz = 2;
+  after: string a = 1;
+  backward: warning
+  forward: ok
+  changes: [field_removed zz, structure_changed]
+
+- name: reuse a reserved number
+  before: string a = 1; reserved 2;
+  after: string a = 1; int32 b = 2;
+  backward: broken
+  forward: ok
+  changes: [field_added b]
+
+- name: rename field, which is harmless in binary but not in JSON
+  before: string customer = 1;
+  after: string buyer = 1;
+  backward: warning
+  forward: warning
+  json: broken
+  changes: [field_renamed buyer]
+
+- name: change field number
+  before: string a = 1;
+  after: string a = 2;
+  backward: broken
+  forward: broken
+  changes: [field_id_changed a]
+
+- name: widen int32 to int64
+  before: int32 a = 1;
+  after: int64 a = 1;
+  backward: ok
+  forward: warning
+  changes: [type_changed a]
+
+- name: change signedness
+  before: int32 a = 1;
+  after: uint32 a = 1;
+  backward: warning
+  forward: warning
+  changes: [type_changed a]
+
+- name: int32 and sint32 use different encodings
+  before: int32 a = 1;
+  after: sint32 a = 1;
+  backward: broken
+  forward: broken
+  changes: [type_changed a]
+
+- name: string to bytes
+  before: string a = 1;
+  after: bytes a = 1;
+  backward: ok
+  forward: unknown
+  changes: [type_changed a]
+
+- name: string to int32
+  before: string a = 1;
+  after: int32 a = 1;
+  backward: broken
+  forward: broken
+  changes: [type_changed a]
+
+- name: singular string to repeated
+  before: string a = 1;
+  after: repeated string a = 1;
+  backward: ok
+  forward: warning
+  changes: [type_changed a]
+
+- name: singular number to packed list
+  before: int32 a = 1;
+  after: repeated int32 a = 1;
+  backward: ok
+  forward: broken
+  changes: [type_changed a]
+
+- name: move two fields into a oneof
+  before: string a = 1; string b = 2;
+  after: oneof x { string a = 1; string b = 2; }
+  backward: warning
+  forward: ok
+  changes: [structure_changed a, structure_changed b]
+
+- name: move one field into a new oneof
+  before: string a = 1; string b = 2;
+  after: string b = 2; oneof x { string a = 1; }
+  backward: ok
+  forward: ok
+  changes: [structure_changed a]
+
+- name: start to track presence
+  before: int32 a = 1;
+  after: optional int32 a = 1;
+  backward: warning
+  forward: ok
+  changes: [structure_changed a]
+
+- name: add enum value
+  before: 'syntax = "proto3"; message M { S s = 1; } enum S { A = 0; }'
+  after: 'syntax = "proto3"; message M { S s = 1; } enum S { A = 0; B = 1; }'
+  backward: ok
+  forward: warning
+  changes: [enum_value_added s]
+
+- name: change enum number
+  before: 'syntax = "proto3"; message M { S s = 1; } enum S { A = 0; B = 1; }'
+  after: 'syntax = "proto3"; message M { S s = 1; } enum S { A = 0; B = 2; }'
+  backward: broken
+  forward: broken
+  changes: [enum_value_changed s]
+
+- name: rename enum value
+  before: 'syntax = "proto3"; message M { S s = 1; } enum S { A = 0; B = 1; }'
+  after: 'syntax = "proto3"; message M { S s = 1; } enum S { A = 0; C = 1; }'
+  backward: warning
+  forward: warning
+  json: broken
+  changes: [enum_value_changed s]
+
+- name: add proto2 required field
+  before: 'syntax = "proto2"; message M { optional string a = 1; }'
+  after: 'syntax = "proto2"; message M { optional string a = 1; required string b = 2; }'
+  backward: broken
+  forward: ok
+  changes: [field_added b]
+
+- name: remove proto2 required field
+  before: 'syntax = "proto2"; message M { optional string a = 1; required string zz = 2; }'
+  after: 'syntax = "proto2"; message M { optional string a = 1; reserved 2; }'
+  backward: ok
+  forward: broken
+  changes: [field_removed zz]
+
+- name: change proto2 default
+  before: 'syntax = "proto2"; message M { optional int32 a = 1 [default = 1]; }'
+  after: 'syntax = "proto2"; message M { optional int32 a = 1 [default = 2]; }'
+  backward: warning
+  forward: warning
+  changes: [default_changed a]
+
+- name: change inside a nested message
+  before: 'syntax = "proto3"; message M { L l = 1; map<string, L> m = 2; } message L { int32 q = 1; }'
+  after: 'syntax = "proto3"; message M { L l = 1; map<string, L> m = 2; } message L { string q = 1; }'
+  backward: broken
+  forward: broken
+  changes: ['type_changed l.q,m{}.q']
+
+- name: rename package
+  before: 'syntax = "proto3"; package a; message M { string a = 1; }'
+  after: 'syntax = "proto3"; package b; message M { string a = 1; }'
+  backward: warning
+  forward: warning
+  changes: [name_changed]
+
+- name: change map value type
+  before: map<string, int32> m = 1;
+  after: map<string, string> m = 1;
+  backward: broken
+  forward: broken
+  changes: ['type_changed m{}']
+
+- name: message to bytes
+  before: 'syntax = "proto3"; message M { N n = 1; } message N { int32 x = 1; }'
+  after: 'syntax = "proto3"; message M { bytes n = 1; }'
+  backward: warning
+  forward: unknown
+  changes: [type_changed n]

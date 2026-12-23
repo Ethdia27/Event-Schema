@@ -1,0 +1,352 @@
+# Each case compares `before` with `after`. Verdicts: ok, warning, unknown, broken.
+# `base` cases wrap the properties shown in an object schema.
+- name: identical schemas
+  before: { type: object, properties: { a: { type: string } } }
+  after: { type: object, properties: { a: { type: string } } }
+  backward: ok
+  forward: ok
+  changes: []
+
+- name: add optional field
+  before: { type: object, properties: { a: { type: string } } }
+  after: { type: object, properties: { a: { type: string }, b: { type: integer } } }
+  backward: ok
+  forward: ok
+  changes: [field_added b]
+
+- name: add required field
+  before: { type: object, properties: { a: { type: string } } }
+  after: { type: object, properties: { a: { type: string }, b: { type: integer } }, required: [b] }
+  backward: broken
+  forward: ok
+  changes: [field_added b]
+
+- name: add required field with a default is still breaking, because validators do not apply defaults
+  before: { type: object, properties: {} }
+  after: { type: object, properties: { b: { type: integer, default: 1 } }, required: [b] }
+  backward: broken
+  forward: ok
+  changes: [field_added b]
+
+- name: add optional field when consumers reject unknown properties
+  before: { type: object, properties: { a: { type: string } }, additionalProperties: false }
+  after: { type: object, properties: { a: { type: string }, b: { type: string } }, additionalProperties: false }
+  backward: ok
+  forward: broken
+  changes: [field_added b]
+
+- name: remove optional field
+  before: { type: object, properties: { a: { type: string }, zz: { type: integer } } }
+  after: { type: object, properties: { a: { type: string } } }
+  backward: ok
+  forward: ok
+  changes: [field_removed zz]
+
+- name: remove required field
+  before: { type: object, properties: { a: { type: string }, zz: { type: integer } }, required: [zz] }
+  after: { type: object, properties: { a: { type: string } } }
+  backward: ok
+  forward: broken
+  changes: [field_removed zz]
+
+- name: remove optional field from a closed object
+  before: { type: object, properties: { a: { type: string }, zz: { type: integer } }, additionalProperties: false }
+  after: { type: object, properties: { a: { type: string } }, additionalProperties: false }
+  backward: broken
+  forward: ok
+  changes: [field_removed zz]
+
+- name: rename a required field
+  before: { type: object, properties: { customer_id: { type: string } }, required: [customer_id] }
+  after: { type: object, properties: { customerId: { type: string } }, required: [customerId] }
+  backward: broken
+  forward: broken
+  changes: [field_renamed customerId]
+
+- name: rename an optional field loses data silently
+  before: { type: object, properties: { customer_id: { type: string } } }
+  after: { type: object, properties: { customerId: { type: string } } }
+  backward: warning
+  forward: warning
+  changes: [field_renamed customerId]
+
+- name: optional field becomes required
+  before: { type: object, properties: { a: { type: string } } }
+  after: { type: object, properties: { a: { type: string } }, required: [a] }
+  backward: broken
+  forward: ok
+  changes: [requirement_changed a]
+
+- name: required field becomes optional
+  before: { type: object, properties: { a: { type: string } }, required: [a] }
+  after: { type: object, properties: { a: { type: string } } }
+  backward: ok
+  forward: broken
+  changes: [requirement_changed a]
+
+- name: type change
+  before: { type: object, properties: { a: { type: string } } }
+  after: { type: object, properties: { a: { type: integer } } }
+  backward: broken
+  forward: broken
+  changes: [type_changed a]
+
+- name: widen integer to number
+  before: { type: object, properties: { a: { type: integer } } }
+  after: { type: object, properties: { a: { type: number } } }
+  backward: ok
+  forward: broken
+  changes: [type_changed a]
+
+- name: allow null
+  before: { type: object, properties: { a: { type: string } } }
+  after: { type: object, properties: { a: { type: [string, 'null'] } } }
+  backward: ok
+  forward: broken
+  changes: [nullability_changed a]
+
+- name: equivalent spellings of nullability are not a change
+  before: { type: object, properties: { a: { type: [string, 'null'] } } }
+  after: { type: object, properties: { a: { anyOf: [{ type: 'null' }, { type: string }] } } }
+  backward: ok
+  forward: ok
+  changes: []
+
+- name: change default
+  before: { type: object, properties: { a: { type: string, default: x } } }
+  after: { type: object, properties: { a: { type: string, default: y } } }
+  backward: ok
+  forward: ok
+  changes: [default_changed a]
+
+- name: add enum value
+  before: { type: object, properties: { s: { enum: [open, closed] } } }
+  after: { type: object, properties: { s: { enum: [open, closed, held] } } }
+  backward: ok
+  forward: broken
+  changes: [enum_value_added s]
+
+- name: remove enum value
+  before: { type: object, properties: { s: { enum: [open, closed] } } }
+  after: { type: object, properties: { s: { enum: [open] } } }
+  backward: broken
+  forward: ok
+  changes: [enum_value_removed s]
+
+- name: relax enum to string
+  before: { type: object, properties: { s: { type: string, enum: [open, closed] } } }
+  after: { type: object, properties: { s: { type: string } } }
+  backward: ok
+  forward: broken
+  changes: [type_changed s]
+
+- name: relax enum to a string that is too short for a value
+  before: { type: object, properties: { s: { enum: [open, closed] } } }
+  after: { type: object, properties: { s: { type: string, maxLength: 4 } } }
+  backward: broken
+  forward: broken
+  changes: [type_changed s]
+
+- name: tighten numeric range
+  before: { type: object, properties: { n: { type: integer, minimum: 0 } } }
+  after: { type: object, properties: { n: { type: integer, minimum: 1 } } }
+  backward: broken
+  forward: ok
+  changes: [constraint_changed n]
+
+- name: inclusive bound becomes exclusive
+  before: { type: object, properties: { n: { type: number, maximum: 5 } } }
+  after: { type: object, properties: { n: { type: number, exclusiveMaximum: 5 } } }
+  backward: broken
+  forward: ok
+  changes: [constraint_changed n]
+
+- name: loosen string length
+  before: { type: object, properties: { s: { type: string, maxLength: 10 } } }
+  after: { type: object, properties: { s: { type: string, maxLength: 20 } } }
+  backward: ok
+  forward: broken
+  changes: [constraint_changed s]
+
+- name: change pattern cannot be decided
+  before: { type: object, properties: { s: { type: string, pattern: '^a' } } }
+  after: { type: object, properties: { s: { type: string, pattern: '^b' } } }
+  backward: unknown
+  forward: unknown
+  changes: [constraint_changed s]
+
+- name: add format
+  before: { type: object, properties: { s: { type: string } } }
+  after: { type: object, properties: { s: { type: string, format: email } } }
+  backward: broken
+  forward: ok
+  changes: [constraint_changed s]
+
+- name: multipleOf becomes a divisor of the old value
+  before: { type: object, properties: { n: { type: integer, multipleOf: 10 } } }
+  after: { type: object, properties: { n: { type: integer, multipleOf: 5 } } }
+  backward: ok
+  forward: broken
+  changes: [constraint_changed n]
+
+- name: close the content model
+  before: { type: object, properties: { a: { type: string } } }
+  after: { type: object, properties: { a: { type: string } }, additionalProperties: false }
+  backward: broken
+  forward: ok
+  changes: [content_model_changed]
+
+- name: restrict additional properties by type
+  before: { type: object, additionalProperties: { type: string } }
+  after: { type: object, additionalProperties: { type: string, minLength: 1 } }
+  backward: broken
+  forward: ok
+  changes: [content_model_changed]
+
+- name: declared field must satisfy the reader's additionalProperties
+  before: { type: object, properties: {}, additionalProperties: { type: string } }
+  after: { type: object, properties: { n: { type: integer } }, additionalProperties: { type: string } }
+  backward: broken
+  forward: broken
+  changes: [field_added n]
+
+- name: nested change inside an array of objects
+  before: { type: object, properties: { lines: { type: array, items: { type: object, properties: { qty: { type: integer } }, required: [qty] } } } }
+  after: { type: object, properties: { lines: { type: array, items: { type: object, properties: { qty: { type: string } }, required: [qty] } } } }
+  backward: broken
+  forward: broken
+  changes: ['type_changed lines[].qty']
+
+- name: change in a shared definition is reported once with every place it affects
+  before:
+    type: object
+    properties: { billing: { $ref: '#/$defs/Address' }, shipping: { $ref: '#/$defs/Address' } }
+    $defs: { Address: { type: object, properties: { zip: { type: string } } } }
+  after:
+    type: object
+    properties: { billing: { $ref: '#/$defs/Address' }, shipping: { $ref: '#/$defs/Address' } }
+    $defs: { Address: { type: object, properties: { zip: { type: integer } } } }
+  backward: broken
+  forward: broken
+  changes: ['type_changed billing.zip,shipping.zip']
+
+- name: inline definition moves to a reference without changing
+  before: { type: object, properties: { a: { type: object, properties: { z: { type: string } } } } }
+  after:
+    type: object
+    properties: { a: { $ref: '#/$defs/A' } }
+    $defs: { A: { type: object, properties: { z: { type: string } } } }
+  backward: ok
+  forward: ok
+  changes: []
+
+- name: reference points to another definition with the same shape
+  before: { type: object, properties: { a: { $ref: '#/$defs/A' } }, $defs: { A: { type: object, properties: { z: { type: string } } } } }
+  after: { type: object, properties: { a: { $ref: '#/$defs/B' } }, $defs: { B: { type: object, properties: { z: { type: string } } } } }
+  backward: ok
+  forward: ok
+  changes: [reference_changed a]
+
+- name: recursive schema with a change inside the recursion
+  before: { type: object, properties: { v: { type: integer }, next: { $ref: '#' } } }
+  after: { type: object, properties: { v: { type: number }, next: { $ref: '#' } } }
+  backward: ok
+  forward: broken
+  changes: [type_changed v]
+
+- name: single type becomes a union that contains it
+  before: { type: object, properties: { a: { type: string } } }
+  after: { type: object, properties: { a: { type: [string, integer] } } }
+  backward: ok
+  forward: broken
+  changes: [type_changed a]
+
+- name: add variant to a tagged union
+  before:
+    oneOf:
+      - { type: object, properties: { t: { const: card } }, required: [t] }
+      - { type: object, properties: { t: { const: cash } }, required: [t] }
+  after:
+    oneOf:
+      - { type: object, properties: { t: { const: card } }, required: [t] }
+      - { type: object, properties: { t: { const: cash } }, required: [t] }
+      - { type: object, properties: { t: { const: bank } }, required: [t] }
+  backward: ok
+  forward: broken
+  changes: [variant_added <variant 3>]
+
+- name: remove variant from a union
+  before: { anyOf: [{ type: string }, { type: integer }, { type: boolean }] }
+  after: { anyOf: [{ type: string }, { type: integer }] }
+  backward: broken
+  forward: ok
+  changes: [variant_removed <boolean>]
+
+- name: change inside one variant is matched by discriminator, not by position
+  before:
+    oneOf:
+      - { type: object, properties: { t: { const: a }, x: { type: string } }, required: [t] }
+      - { type: object, properties: { t: { const: b } }, required: [t] }
+  after:
+    oneOf:
+      - { type: object, properties: { t: { const: b } }, required: [t] }
+      - { type: object, properties: { t: { const: a }, x: { type: integer } }, required: [t] }
+  backward: broken
+  forward: broken
+  changes: [type_changed <variant 2>.x]
+
+- name: widening one branch of an overlapping oneOf cannot be proven
+  before: { oneOf: [{ type: integer, maximum: 5 }, { type: number, minimum: 10 }] }
+  after: { oneOf: [{ type: integer, maximum: 20 }, { type: number, minimum: 10 }] }
+  backward: unknown
+  forward: broken
+  changes: ['constraint_changed <integer>', structure_changed]
+
+- name: add conditional rule
+  before: { type: object, properties: { a: { type: string } } }
+  after: { type: object, properties: { a: { type: string } }, if: { required: [a] }, then: { required: [b] } }
+  backward: unknown
+  forward: ok
+  changes: [rule_changed]
+
+- name: change a definition that only an uninterpreted rule uses
+  before: { type: object, not: { $ref: '#/$defs/Old' }, $defs: { Old: { required: [x] } } }
+  after: { type: object, not: { $ref: '#/$defs/Old' }, $defs: { Old: { required: [y] } } }
+  backward: unknown
+  forward: unknown
+  changes: [rule_changed]
+
+- name: drop patternProperties from a closed object
+  before: { type: object, patternProperties: { '^x-': { type: string } }, additionalProperties: false }
+  after: { type: object, additionalProperties: false }
+  backward: broken
+  forward: unknown
+  changes: [rule_changed]
+
+- name: flattening allOf is not a change
+  before: { allOf: [{ type: object, properties: { a: { type: string } } }, { type: object, properties: { b: { type: string } } }] }
+  after: { type: object, properties: { a: { type: string }, b: { type: string } } }
+  backward: ok
+  forward: ok
+  changes: []
+
+- name: change items of an array
+  before: { type: array, items: { type: integer } }
+  after: { type: array, items: { type: number } }
+  backward: ok
+  forward: broken
+  changes: ['type_changed []']
+
+- name: change the number of positional items
+  before: { type: array, prefixItems: [{ type: string }] }
+  after: { type: array, prefixItems: [{ type: string }, { type: integer }] }
+  backward: unknown
+  forward: unknown
+  changes: [structure_changed]
+
+- name: description and deprecation are informative
+  before: { type: object, properties: { a: { type: string } } }
+  after: { type: object, properties: { a: { type: string, description: The a, deprecated: true } } }
+  backward: ok
+  forward: ok
+  changes: [deprecation_changed a, documentation_changed a]

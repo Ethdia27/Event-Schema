@@ -1,0 +1,28 @@
+asyncapi: 3.0.0
+info:
+  title: Identity events
+  version: 1.0.0
+channels:
+  customers:
+    address: identity.customers
+    messages:
+      customerRegistered:
+        $ref: "#/components/messages/customerRegistered"
+operations:
+  publishCustomers:
+    action: send
+    channel:
+      $ref: "#/channels/customers"
+components:
+  messages:
+    customerRegistered:
+      name: customer.registered
+      summary: Someone created a customer account.
+      payload:
+        type: object
+        properties:
+          customer_id: { type: string }
+          email: { type: string, format: email }
+          country: { type: string, minLength: 2, maxLength: 2 }
+          marketing_consent: { type: boolean, default: false }
+        required: [customer_id, email]

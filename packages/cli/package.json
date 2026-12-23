@@ -1,0 +1,48 @@
+{
+  "name": "@eventschema/cli",
+  "version": "0.1.0",
+  "description": "Command-line tool for EventSchema registries",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethdia27/Event-Schema.git",
+    "directory": "packages/cli"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@eventschema/codegen": "workspace:*",
+    "@eventschema/compatibility": "workspace:*",
+    "@eventschema/core": "workspace:*",
+    "@eventschema/governance": "workspace:*",
+    "@eventschema/graph": "workspace:*",
+    "@eventschema/impact-analysis": "workspace:*",
+    "@eventschema/registry": "workspace:*",
+    "@eventschema/schema-engine": "workspace:*",
+    "@eventschema/sdk": "workspace:*",
+    "@eventschema/validation": "workspace:*",
+    "commander": "^15.1.0",
+    "tinyglobby": "^0.2.17"
+  },
+  "bin": {
+    "eventschema": "./dist/bin.js"
+  }
+}

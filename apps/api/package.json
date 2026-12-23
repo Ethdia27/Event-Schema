@@ -1,0 +1,61 @@
+{
+  "name": "@eventschema/api",
+  "version": "0.1.0",
+  "description": "REST API of the EventSchema platform",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethdia27/Event-Schema.git",
+    "directory": "apps/api"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "dependencies": {
+    "@eventschema/codegen": "workspace:*",
+    "@eventschema/compatibility": "workspace:*",
+    "@eventschema/core": "workspace:*",
+    "@eventschema/governance": "workspace:*",
+    "@eventschema/graph": "workspace:*",
+    "@eventschema/impact-analysis": "workspace:*",
+    "@eventschema/registry": "workspace:*",
+    "@eventschema/schema-engine": "workspace:*",
+    "@eventschema/storage-postgres": "workspace:*",
+    "@eventschema/validation": "workspace:*",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.1",
+    "@fastify/static": "^11.0.0",
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
+    "fastify": "^5.12.10",
+    "fastify-type-provider-zod": "^7.0.0",
+    "ioredis": "^6.2.0",
+    "openapi-types": "^12.1.3",
+    "re2js": "^2.12.0",
+    "zod": "^4.6.7"
+  },
+  "private": true,
+  "scripts": {
+    "start": "node dist/main.js",
+    "admin": "node dist/admin.js",
+    "dev": "tsx watch src/main.ts"
+  },
+  "devDependencies": {
+    "@seriousme/openapi-schema-validator": "^2.12.0",
+    "@types/pg": "^8.15.0",
+    "pg": "^8.23.1"
+  }
+}
