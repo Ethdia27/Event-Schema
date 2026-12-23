@@ -2,8 +2,10 @@
 
 **Know what a change to an event breaks, before you make it.**
 
-EventSchema is an open source registry for the schemas of your events. It stores every version, explains what a
-change means for old and new consumers, and knows which services are affected.
+EventSchema is an infrastructure that developers and engineering teams can use to define, register, validate, version, compare and govern events flowing between applications and distributed systems.
+
+It is open source. It stores every version of a schema, explains what a change means for old and new consumers, and
+knows which services are affected.
 
 ![The graph in the dashboard: the services of a web shop and the events that flow between them, with one failing connection in red](./apps/docs/images/architecture.png)
 
