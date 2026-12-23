@@ -22,8 +22,9 @@ pnpm test:all
 `pnpm services:up` starts PostgreSQL, Redis and all message brokers on ports that nothing else uses.
 `pnpm services:down` removes them. `pnpm test` works without them, and skips what it cannot run.
 
-Tests of generated code also skip themselves without Go, a JDK with Jackson (`JACKSON_JARS`), or Python with Pydantic. CI
-has all of them, and fails if anything is skipped there.
+Tests of generated code also skip themselves without Go, a JDK with Jackson, or Python with Pydantic. CI has all of them,
+and fails if anything is skipped there. `scripts/download-jackson.sh <folder>` fetches Jackson; set `JACKSON_JARS` to that
+folder.
 
 ## Before you open a pull request
 
