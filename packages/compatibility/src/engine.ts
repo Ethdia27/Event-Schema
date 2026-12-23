@@ -6,10 +6,12 @@ import {
   type UniversalSchema,
 } from '@eventschema/core';
 import { adviseGenerally } from './advice.js';
+import type { Atom } from './collector.js';
 import { avroDialect } from './dialects/avro.js';
 import { jsonSchemaDialect } from './dialects/json-schema.js';
 import { protobufDialect } from './dialects/protobuf.js';
-import { type Atom, SchemaDiffer } from './differ.js';
+import { SchemaDiffer } from './differ.js';
+import { Effort } from './effort.js';
 import {
   type Change,
   type Comparison,
@@ -23,7 +25,7 @@ import {
   type VersionedSchema,
   type Violation,
 } from './types.js';
-import { broken, isProven, severityOf, unknown, worst } from './verdicts.js';
+import { broken, isProven, severityOf, unknown, worst, worstOf } from './verdicts.js';
 
 export const BEHAVIOUR_CAVEAT =
   'This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event.';
@@ -56,6 +58,10 @@ export class CompatibilityEngine {
 
   /** Lists the differences between two versions and how each affects both directions. */
   compare(before: UniversalSchema, after: UniversalSchema): Comparison {
+    return this.#compare(before, after, new Effort(this.options.maxSteps));
+  }
+
+  #compare(before: UniversalSchema, after: UniversalSchema, effort: Effort): Comparison {
     if (before.format !== after.format || before.dialect !== after.dialect) {
       const ruling = broken(
         'format-changed',
@@ -75,11 +81,15 @@ export class CompatibilityEngine {
         },
       ]);
     }
-    const atoms = new SchemaDiffer(before, after, this.#dialect(before.dialect), this.options).compare(
-      before.root,
-      after.root,
-    );
-    return finish([...atoms, ...this.#compareParts(before, after)], this.#dialect(before.dialect));
+    const dialect = this.#dialect(before.dialect);
+    const differ = new SchemaDiffer(before, after, dialect, this.options, effort);
+    try {
+      const atoms = differ.compare(before.root, after.root);
+      return finish([...atoms, ...this.#compareParts(before, after, effort)], dialect);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      throw new EventSchemaError('INVALID_INPUT', 'These versions are nested too deeply to be compared');
+    }
   }
 
   /**
@@ -96,10 +106,11 @@ export class CompatibilityEngine {
     const directions = directionsOf(policy);
     const scope = isTransitive(policy) ? history : history.slice(-1);
 
+    const effort = new Effort(this.options.maxSteps);
     const checks: VersionCheck[] = [];
     const violations: Violation[] = [];
     for (const { version, schema } of scope.toReversed()) {
-      const { changes, backward, forward } = this.compare(schema, candidate);
+      const { changes, backward, forward } = this.#compare(schema, candidate, effort);
       const verdicts = { backward, forward };
       for (const change of changes) {
         for (const direction of directions) {
@@ -144,7 +155,7 @@ export class CompatibilityEngine {
   }
 
   /** Compares the parts that accompany a payload, such as headers, and its media type. */
-  #compareParts(before: UniversalSchema, after: UniversalSchema): Atom[] {
+  #compareParts(before: UniversalSchema, after: UniversalSchema, effort: Effort): Atom[] {
     const atoms: Atom[] = [];
     let origin = -1;
     const add = (atom: Omit<Atom, 'origin' | 'omitted'>): void => {
@@ -171,7 +182,7 @@ export class CompatibilityEngine {
     for (const name of names) {
       const [old, next] = [before.parts?.[name], after.parts?.[name]];
       if (old && next && old.dialect === next.dialect) {
-        const differ = new SchemaDiffer(before, after, this.#dialect(old.dialect), this.options);
+        const differ = new SchemaDiffer(before, after, this.#dialect(old.dialect), this.options, effort);
         for (const atom of differ.compare(old.root, next.root)) {
           atoms.push({
             ...atom,
@@ -229,8 +240,8 @@ function finish(atoms: Atom[], dialect?: CompatibilityDialect): Comparison {
   );
   return {
     changes,
-    backward: worst(...changes.map((c) => c.backward.verdict)),
-    forward: worst(...changes.map((c) => c.forward.verdict)),
+    backward: worstOf(changes.map((c) => c.backward.verdict)),
+    forward: worstOf(changes.map((c) => c.forward.verdict)),
   };
 }
 

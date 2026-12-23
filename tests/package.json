@@ -1,0 +1,21 @@
+{
+  "name": "@eventschema/tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared test support and benchmarks",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@eventschema/api": "workspace:*",
+    "@eventschema/compatibility": "workspace:*",
+    "@eventschema/core": "workspace:*",
+    "@eventschema/graph": "workspace:*",
+    "@eventschema/impact-analysis": "workspace:*",
+    "@eventschema/registry": "workspace:*",
+    "@eventschema/schema-engine": "workspace:*",
+    "@eventschema/storage-postgres": "workspace:*",
+    "@eventschema/validation": "workspace:*",
+    "ajv": "^8.20.0",
+    "pg": "^8.23.1"
+  }
+}

@@ -221,7 +221,8 @@ export const asyncApiAdapter: FormatAdapter = {
       kind === 'avro'
         ? (follow(document, payloadPointer).value as JsonValue)
         : extractSchema(document, payloadPointer);
-    const parsed = kind === 'avro' ? parseAvroDocument(payload) : parseJsonSchemaDocument(payload);
+    const parsed =
+      kind === 'avro' ? parseAvroDocument(payload, limits) : parseJsonSchemaDocument(payload, limits);
 
     const schema: UniversalSchema = {
       ...parsed.schema,
@@ -243,7 +244,7 @@ export const asyncApiAdapter: FormatAdapter = {
     let headers: JsonValue = null;
     if (definition.headers !== undefined) {
       headers = extractSchema(document, `${message.pointer}/headers`);
-      const parsedHeaders = parseJsonSchemaDocument(headers).schema;
+      const parsedHeaders = parseJsonSchemaDocument(headers, limits).schema;
       const prefix = (name: string) => `headers:${name}`;
       for (const [name, node] of Object.entries(parsedHeaders.definitions)) {
         schema.definitions[prefix(name)] = renameRefs(node, prefix) as typeof node;

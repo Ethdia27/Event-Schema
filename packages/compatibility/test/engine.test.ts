@@ -166,4 +166,46 @@ describe('scale', () => {
     expect(changes[0]!.affectedFields.length).toBeLessThanOrEqual(50);
     expect(changes[0]!.affectedFieldsOmitted).toBeGreaterThan(0);
   });
+
+  it('counts the uses of a definition instead of repeating its changes', () => {
+    const uses = 2000;
+    const schema = (type: string) => {
+      const big = Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`f${i}`, { type }]));
+      const properties = Array.from({ length: uses }, (_, i) => [`p${i}`, { $ref: '#/$defs/big' }]);
+      return object(Object.fromEntries(properties), [], {
+        $defs: { big: { type: 'object', properties: big } },
+      });
+    };
+    const [before, after] = [schema('string'), schema('integer')];
+    const started = performance.now();
+    const { changes } = engine.compare(before, after);
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(changes).toHaveLength(500);
+    for (const change of changes) {
+      expect(change.affectedFields).toHaveLength(50);
+      expect(change.affectedFieldsOmitted).toBe(uses - 50);
+    }
+  });
+
+  it('refuses a comparison that takes too much work, rather than guessing', () => {
+    const variants = (prefix: string) =>
+      object({
+        body: {
+          oneOf: Array.from({ length: 40 }, (_, i) => ({
+            type: 'object',
+            properties: { [`${prefix}${i}`]: str },
+          })),
+        },
+      });
+    const small = new CompatibilityEngine({ maxSteps: 5000 });
+    expect(() => small.compare(variants('a'), variants('b'))).toThrow('too large to be compared');
+    expect(engine.compare(variants('a'), variants('b')).changes.length).toBeGreaterThan(0);
+    // The limit covers all versions of a check together.
+    const wide = () => object(Object.fromEntries(Array.from({ length: 400 }, (_, i) => [`f${i}`, str])));
+    const history = [1, 2, 3, 4, 5, 6, 7].map((version) => ({ version, schema: wide() }));
+    const check = (policy: 'BACKWARD' | 'BACKWARD_TRANSITIVE') =>
+      small.check({ policy, candidate: wide(), history });
+    expect(check('BACKWARD').compatible).toBe(true);
+    expect(() => check('BACKWARD_TRANSITIVE')).toThrow('too large to be compared');
+  });
 });

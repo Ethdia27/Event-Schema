@@ -2,6 +2,8 @@ import { compareStrings, type Field } from '@eventschema/core';
 import type { FieldMatch } from './types.js';
 
 const THRESHOLD = 0.5;
+/** Beyond this many pairs of a removed and an added field, guesses are neither useful nor cheap. */
+export const MAX_PAIRS = 2500;
 
 /**
  * Recognises likely renames among fields that were removed and added in one step: same structure, same
@@ -9,7 +11,7 @@ const THRESHOLD = 0.5;
  * a removal plus an addition, or worse.
  */
 export function inferRenames(removed: Field[], added: Field[], hash: (field: Field) => string): FieldMatch[] {
-  if (removed.length === 0 || added.length === 0 || removed.length * added.length > 2500) return [];
+  if (removed.length === 0 || added.length === 0 || removed.length * added.length > MAX_PAIRS) return [];
   const candidates: Array<{ before: Field; after: Field; score: number }> = [];
   for (const before of removed) {
     for (const after of added) {

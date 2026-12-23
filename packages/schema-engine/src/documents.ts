@@ -96,3 +96,26 @@ export function preview(value: unknown): JsonValue {
   if (value instanceof Uint8Array) return `bytes(${value.length})`;
   return typeof value === 'object' ? 'object' : String(value);
 }
+
+/** Counts the lengths of several lists against one limit, by the sum of their squares. */
+export class ListLimit {
+  #left: number;
+  readonly #limit: number;
+  readonly #items: string;
+
+  constructor(limit: number, items: string) {
+    this.#left = limit * limit;
+    this.#limit = limit;
+    this.#items = items;
+  }
+
+  add(length: number): void {
+    this.#left -= length * length;
+    if (this.#left >= 0) return;
+    throw parseError(
+      length > this.#limit
+        ? `The schema has a list of ${length} ${this.#items}; at most ${this.#limit} are supported`
+        : `The schema has too many long lists of ${this.#items}`,
+    );
+  }
+}

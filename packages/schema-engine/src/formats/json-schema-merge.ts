@@ -18,17 +18,21 @@ import {
  */
 const MAX_VARIANTS = 16;
 
-type Deref = (node: SchemaNode) => SchemaNode | null;
+export interface MergeContext {
+  deref(node: SchemaNode): SchemaNode | null;
+  /** Counts what the result repeats from its parts, and throws once a schema repeats too much. */
+  spend(copy: SchemaNode): void;
+}
 
 export const isImplicit = (node: SchemaNode): boolean => node.extensions?.implicitType === true;
 
-export function mergeNodes(a: SchemaNode, b: SchemaNode, deref: Deref, depth = 0): SchemaNode | null {
+export function mergeNodes(a: SchemaNode, b: SchemaNode, ctx: MergeContext, depth = 0): SchemaNode | null {
   if (depth > 24) return null;
   if (a.kind === 'ref' && b.kind === 'ref' && a.ref === b.ref && !a.nullable && !b.nullable) return a;
   if (a.kind === 'any' && isBare(a)) return b;
   if (b.kind === 'any' && isBare(b)) return a;
-  const left = a.kind === 'ref' ? deref(a) : a;
-  const right = b.kind === 'ref' ? deref(b) : b;
+  const left = a.kind === 'ref' ? ctx.deref(a) : a;
+  const right = b.kind === 'ref' ? ctx.deref(b) : b;
   if (!left || !right) return null;
   if (left.kind === 'never' || right.kind === 'never') return { kind: 'never' };
 
@@ -37,6 +41,7 @@ export function mergeNodes(a: SchemaNode, b: SchemaNode, deref: Deref, depth = 0
   const finish = (node: SchemaNode | null): SchemaNode | null => {
     if (!node) return null;
     if (node.kind === 'never') return nullable ? { kind: 'null' } : node;
+    ctx.spend(node);
     const { nullable: _n, opaque: _o, ...rest } = node;
     return {
       ...describe(left),
@@ -52,13 +57,12 @@ export function mergeNodes(a: SchemaNode, b: SchemaNode, deref: Deref, depth = 0
   if (left.kind === 'null' || right.kind === 'null') {
     return nullable ? finish({ kind: 'null' }) : { kind: 'never' };
   }
-  if (left.kind === 'union' || right.kind === 'union') return finish(mergeUnion(left, right, deref, depth));
+  if (left.kind === 'union' || right.kind === 'union') return finish(mergeUnion(left, right, ctx, depth));
   if (left.kind === 'enum' || right.kind === 'enum') return finish(mergeEnum(left, right));
-  if (left.kind === 'object' && right.kind === 'object')
-    return finish(mergeObjects(left, right, deref, depth));
+  if (left.kind === 'object' && right.kind === 'object') return finish(mergeObjects(left, right, ctx, depth));
   if (left.kind === 'array' && right.kind === 'array') {
     if (left.prefix || right.prefix) return null;
-    const items = mergeNodes(left.items, right.items, deref, depth + 1);
+    const items = mergeNodes(left.items, right.items, ctx, depth + 1);
     const constraints = mergeConstraints(left.constraints, right.constraints);
     if (!items || constraints === null) return null;
     return finish({
@@ -163,9 +167,10 @@ function mergeEnum(a: SchemaNode, b: SchemaNode): SchemaNode | null {
   const other = a.kind === 'enum' ? b : a;
   const constraints = mergeConstraints(a.constraints, b.constraints);
   if (constraints === null) return null;
+  const common = other.kind === 'enum' ? new Set(other.values.map((v) => v.value)) : null;
   const keep =
-    other.kind === 'enum'
-      ? base.values.filter((v) => other.values.some((o) => o.value === v.value))
+    common !== null
+      ? base.values.filter((v) => common.has(v.value))
       : isImplicit(other)
         ? base.values
         : base.values.filter((v) => matchesKind(v.value, other));
@@ -178,7 +183,7 @@ function matchesKind(value: unknown, node: SchemaNode): boolean {
   return type === node.kind || (node.kind === 'number' && type === 'integer');
 }
 
-function mergeUnion(a: SchemaNode, b: SchemaNode, deref: Deref, depth: number): SchemaNode | null {
+function mergeUnion(a: SchemaNode, b: SchemaNode, ctx: MergeContext, depth: number): SchemaNode | null {
   const left = a.kind === 'union' ? a : null;
   const right = b.kind === 'union' ? b : null;
   if (left && right && left.mode !== right.mode) return null;
@@ -188,7 +193,7 @@ function mergeUnion(a: SchemaNode, b: SchemaNode, deref: Deref, depth: number): 
   const variants: SchemaNode[] = [];
   for (const l of lefts) {
     for (const r of rights) {
-      const merged = mergeNodes(l, r, deref, depth + 1);
+      const merged = mergeNodes(l, r, ctx, depth + 1);
       if (!merged) return null;
       if (merged.kind !== 'never') variants.push(merged);
     }
@@ -199,12 +204,12 @@ function mergeUnion(a: SchemaNode, b: SchemaNode, deref: Deref, depth: number): 
   return { ...rest, variants };
 }
 
-function mergeObjects(a: ObjectNode, b: ObjectNode, deref: Deref, depth: number): SchemaNode | null {
+function mergeObjects(a: ObjectNode, b: ObjectNode, ctx: MergeContext, depth: number): SchemaNode | null {
   const constraints = mergeConstraints(a.constraints, b.constraints);
   if (constraints === null) return null;
   const asNode = (value: ObjectNode['additional']): SchemaNode =>
     value === true ? { kind: 'any' } : value === false ? { kind: 'never' } : value;
-  const additionalNode = mergeNodes(asNode(a.additional), asNode(b.additional), deref, depth + 1);
+  const additionalNode = mergeNodes(asNode(a.additional), asNode(b.additional), ctx, depth + 1);
   if (!additionalNode) return null;
   const additional: ObjectNode['additional'] =
     additionalNode.kind === 'never'
@@ -217,15 +222,19 @@ function mergeObjects(a: ObjectNode, b: ObjectNode, deref: Deref, depth: number)
   const hasPatterns = (o: ObjectNode) => o.opaque?.patternProperties !== undefined && o.additional !== true;
   if (hasPatterns(a) || hasPatterns(b)) return null;
 
-  const names = [...new Set([...a.fields, ...b.fields].map((f) => f.name))];
+  const [lefts, rights] = [a, b].map((o) => new Map(o.fields.map((f) => [f.name, f]))) as [
+    Map<string, Field>,
+    Map<string, Field>,
+  ];
+  const names = [...new Set([...lefts.keys(), ...rights.keys()])];
   const fields: Field[] = [];
   for (const name of names) {
-    const left = a.fields.find((f) => f.name === name);
-    const right = b.fields.find((f) => f.name === name);
+    const left = lefts.get(name);
+    const right = rights.get(name);
     const schema = mergeNodes(
       left?.schema ?? asNode(a.additional),
       right?.schema ?? asNode(b.additional),
-      deref,
+      ctx,
       depth + 1,
     );
     if (!schema) return null;

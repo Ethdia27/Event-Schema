@@ -55,17 +55,20 @@ export const protobufDialect: CompatibilityDialect = {
   matchFields(before, after): FieldMatch[] {
     const matches: FieldMatch[] = [];
     const taken = new Set<Field>();
+    const byId = new Map(after.fields.map((f) => [f.id, f]));
+    const byName = new Map(after.fields.map((f) => [f.name, f]));
+    const unmatched: Field[] = [];
     for (const old of before.fields) {
-      const next = after.fields.find((f) => f.id === old.id);
-      if (next) {
+      const next = byId.get(old.id);
+      if (!next) unmatched.push(old);
+      else {
         matches.push({ before: old, after: next, by: 'id' });
         taken.add(next);
       }
     }
-    for (const old of before.fields) {
-      if (matches.some((m) => m.before === old)) continue;
-      const next = after.fields.find((f) => !taken.has(f) && f.name === old.name);
-      if (next) {
+    for (const old of unmatched) {
+      const next = byName.get(old.name);
+      if (next && !taken.has(next)) {
         matches.push({ before: old, after: next, by: 'id_conflict' });
         taken.add(next);
       }

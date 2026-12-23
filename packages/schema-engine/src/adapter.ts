@@ -50,9 +50,25 @@ export interface ParseLimits {
   maxSourceBytes: number;
   maxDepth: number;
   maxNodes: number;
+  /**
+   * The most options or parts in one `allOf`, `anyOf`, `oneOf` or Avro union. Several long lists count
+   * together, by the sum of their squares, because that is how the cost of compiling them grows.
+   */
+  maxBranches: number;
+  /** The most different references and patterns in one JSON Schema. */
+  maxDefinitions: number;
+  /** The most fields in one Protobuf message. Several long messages count together in the same way. */
+  maxMessageFields: number;
 }
 
-export const DEFAULT_LIMITS: ParseLimits = { maxSourceBytes: 1_048_576, maxDepth: 128, maxNodes: 50_000 };
+export const DEFAULT_LIMITS: ParseLimits = {
+  maxSourceBytes: 1_048_576,
+  maxDepth: 128,
+  maxNodes: 50_000,
+  maxBranches: 500,
+  maxDefinitions: 2500,
+  maxMessageFields: 2500,
+};
 
 /**
  * Everything the platform needs to know about a schema format. Register an implementation with

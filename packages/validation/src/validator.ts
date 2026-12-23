@@ -5,6 +5,7 @@ import {
   type FormatRegistry,
   findUnknownFields,
   type ParsedSchema,
+  type PayloadCodec,
   type PayloadValidator,
   type ValidationIssue,
 } from '@eventschema/schema-engine';
@@ -46,6 +47,8 @@ export interface BatchResult {
 interface Prepared {
   parsed: ParsedSchema;
   validator: PayloadValidator;
+  /** Set once bytes are read or written, because building a codec can take longer than using it. */
+  codec?: PayloadCodec;
 }
 
 const YIELD_EVERY = 500;
@@ -118,9 +121,9 @@ export class EventValidator {
       const started = performance.now();
       let payload: unknown;
       try {
-        payload = this.#formats
-          .codec(this.#prepare(schema, overrides.strictness ?? this.#defaults.strictness, false).parsed)
-          .decode(bytes);
+        const strictness = overrides.strictness ?? this.#defaults.strictness;
+        const failFast = overrides.failFast ?? this.#defaults.failFast;
+        payload = this.#codec(this.#prepare(schema, strictness, failFast)).decode(bytes);
       } catch (error) {
         const result = finish('invalid_payload', schema, started, {
           message: `The bytes could not be decoded as ${schema.format}.`,
@@ -136,7 +139,13 @@ export class EventValidator {
 
   /** Encodes a payload for the wire, the way the format of the schema does it. Throws if it does not fit. */
   encode(schema: ResolvedSchema, payload: unknown): Uint8Array {
-    return this.#formats.codec(this.#prepare(schema, 'standard', false).parsed).encode(payload);
+    const { strictness, failFast } = this.#defaults;
+    return this.#codec(this.#prepare(schema, strictness, failFast)).encode(payload);
+  }
+
+  #codec(prepared: Prepared): PayloadCodec {
+    prepared.codec ??= this.#formats.codec(prepared.parsed);
+    return prepared.codec;
   }
 
   /** Validates many payloads, and lets other work run in between. */

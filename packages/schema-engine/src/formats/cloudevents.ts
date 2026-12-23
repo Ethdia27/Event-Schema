@@ -128,7 +128,7 @@ export const cloudEventsAdapter: FormatAdapter = {
   parse(source, options, limits): ParsedSchema {
     const definition = parseDocument(source, limits) as JsonObject;
     const document = expand(definition);
-    const { schema } = parseJsonSchemaDocument(document);
+    const { schema } = parseJsonSchemaDocument(document, limits);
     return {
       schema: {
         ...schema,

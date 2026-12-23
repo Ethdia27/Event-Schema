@@ -1,6 +1,7 @@
 import {
   contentHash,
   type EnumNode,
+  EventSchemaError,
   type Field,
   type FormatOptions,
   type JsonValue,
@@ -20,7 +21,7 @@ import type {
   SourceEntry,
   ValidationIssue,
 } from '../adapter.js';
-import { joinPath, parseError } from '../documents.js';
+import { joinPath, ListLimit, parseError } from '../documents.js';
 import { payloadNames } from '../unknown-fields.js';
 import { type Check, compileWalk, isRecord, issue, type WalkHooks } from './compiled-walk.js';
 
@@ -88,7 +89,38 @@ const featuresOf = (object: protobuf.ReflectionObject): Features =>
   (object as unknown as { _features?: Features })._features ?? {};
 const fullName = (object: protobuf.ReflectionObject): string => object.fullName.replace(/^\./, '');
 
-function parseProto(source: string): { root: protobuf.Root; package: string } {
+/**
+ * The parser searches all fields of a message for each one it adds, so very long messages have to be
+ * refused before it runs. Fields are counted with the parser's own tokenizer.
+ */
+function assertFieldCounts(source: string, limits: ParseLimits): void {
+  const messages = new ListLimit(limits.maxMessageFields, 'fields');
+  // The outermost entry stands for the file. A `oneof` counts towards the message around it.
+  const open = [{ kind: 'file', statements: 0 }];
+  const close = (): void => {
+    const { kind, statements } = open.pop()!;
+    if (kind === 'oneof') open.at(-1)!.statements += statements;
+    else if (kind !== 'enum' && kind !== 'file') messages.add(statements);
+  };
+  const recent = ['', ''];
+  try {
+    const tokens = protobuf.tokenize(source, true);
+    for (let token = tokens.next(); token !== null; token = tokens.next()) {
+      if (token === ';') open.at(-1)!.statements++;
+      else if (token === '{') open.push({ kind: recent[0]!, statements: 0 });
+      else if (token === '}' && open.length > 1) close();
+      recent.shift();
+      recent.push(token);
+    }
+  } catch (error) {
+    if (EventSchemaError.is(error)) throw error;
+    // The parser stops at the same place, and says what is wrong there.
+  }
+  while (open.length > 0) close();
+}
+
+function parseProto(source: string, limits: ParseLimits): { root: protobuf.Root; package: string } {
+  assertFieldCounts(source, limits);
   const root = new protobuf.Root();
   let parsed: protobuf.IParserResult;
   try {
@@ -430,9 +462,9 @@ export const protobufAdapter: FormatAdapter = {
     if (/^\s*(?:syntax\s*=\s*["']proto[23]["']|edition\s*=)/m.test(source)) return 0.95;
     return /^\s*message\s+\w+\s*\{/m.test(source) ? 0.8 : 0;
   },
-  parse(source, options): ParsedSchema {
+  parse(source, options, limits): ParsedSchema {
     if (source.trim() === '') throw parseError('The schema source is empty');
-    const { root } = parseProto(source);
+    const { root } = parseProto(source, limits);
     const message = selectMessage(root, options);
     const converter = new ProtoConverter();
     const node = converter.message(message);
@@ -473,8 +505,8 @@ export const protobufAdapter: FormatAdapter = {
       decode: (bytes) => protojson.toJson(message, message.decode(bytes)),
     };
   },
-  listEntries(source: string, _limits: ParseLimits): SourceEntry[] {
-    const { root } = parseProto(source);
+  listEntries(source: string, limits: ParseLimits): SourceEntry[] {
+    const { root } = parseProto(source, limits);
     return topLevelMessages(root).map((m) => ({
       name: fullName(m),
       ...(m.comment ? { description: m.comment } : {}),

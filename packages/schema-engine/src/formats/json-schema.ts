@@ -18,11 +18,13 @@ import {
   type FormatAdapter,
   jsonCodec,
   type ParsedSchema,
+  type ParseLimits,
   type PayloadValidator,
   type ValidationIssue,
 } from '../adapter.js';
 import {
   joinPath,
+  ListLimit,
   parseDocument,
   parseError,
   pointerToPath,
@@ -73,7 +75,10 @@ function metaValidator(draft: Draft): Ajv {
 }
 
 /** Parses a JSON Schema held in memory. Wrapping formats use this after extracting a payload schema. */
-export function parseJsonSchemaDocument(document: JsonValue): {
+export function parseJsonSchemaDocument(
+  document: JsonValue,
+  limits: ParseLimits,
+): {
   schema: UniversalSchema;
   document: JsonValue;
 } {
@@ -93,7 +98,21 @@ export function parseJsonSchemaDocument(document: JsonValue): {
     throw parseError(`Not a valid draft ${draft} JSON Schema: ${first?.pointer} ${first?.message}`, problems);
   }
   assertPatterns(document);
-  const converter = new JsonSchemaConverter(document);
+  const branches = new ListLimit(limits.maxBranches, 'options or parts');
+  const definitions = new Set<string>();
+  for (const { schema } of walkSchema(document)) {
+    for (const list of [schema.allOf, schema.anyOf, schema.oneOf])
+      if (Array.isArray(list)) branches.add(list.length);
+    if (typeof schema.$ref === 'string') definitions.add(`ref ${schema.$ref}`);
+    if (typeof schema.pattern === 'string') definitions.add(schema.pattern);
+    if (isPlainObject(schema.patternProperties))
+      for (const pattern of Object.keys(schema.patternProperties)) definitions.add(pattern);
+  }
+  if (definitions.size > limits.maxDefinitions)
+    throw parseError(
+      `The schema has ${definitions.size} different references and patterns; at most ${limits.maxDefinitions} are supported`,
+    );
+  const converter = new JsonSchemaConverter(document, 4 * limits.maxNodes);
   const root = converter.convertRoot();
   const source = isPlainObject(document) ? (document as JsonObject) : {};
   const schema: UniversalSchema = {
@@ -143,13 +162,24 @@ function assertPatterns(document: JsonValue): void {
   }
 }
 
+function usesUnevaluated(document: JsonValue): boolean {
+  for (const { schema } of walkSchema(document))
+    if (schema.unevaluatedProperties !== undefined || schema.unevaluatedItems !== undefined) return true;
+  return false;
+}
+
 export function compileJsonSchema(document: JsonValue, options: CompileOptions): PayloadValidator {
   const settings: Options = {
     allErrors: !options.failFast,
     validateFormats: options.assertFormats !== false,
     validateSchema: false,
     verbose: true,
+    // Copying the target of a reference to each place that uses it can turn a small schema into gigabytes.
+    inlineRefs: 20,
   };
+  // Both take far longer than they save on large schemas. The first is only needed for these keywords.
+  if (!usesUnevaluated(document)) settings.unevaluated = false;
+  settings.code = { optimize: false };
   if (options.regExp) {
     const factory = options.regExp;
     // Ajv shares compiled patterns by their string form, so each one must print as its own source.
@@ -160,7 +190,7 @@ export function compileJsonSchema(document: JsonValue, options: CompileOptions):
       },
       { code: 'eventschemaRegExp' },
     );
-    settings.code = { regExp: engine as unknown as NonNullable<Options['code']>['regExp'] & object };
+    settings.code.regExp = engine as unknown as NonNullable<Options['code']>['regExp'] & object;
   }
   // A fresh instance per schema keeps `$id`s of unrelated schemas (and tenants) apart.
   const ajv = createAjv(detectDraft(document), settings);
@@ -254,7 +284,7 @@ export const jsonSchemaAdapter: FormatAdapter = {
     return KEYWORDS.some((k) => Object.hasOwn(document, k)) ? 0.4 : 0;
   },
   parse(source, options, limits): ParsedSchema {
-    const parsed = parseJsonSchemaDocument(parseDocument(source, limits));
+    const parsed = parseJsonSchemaDocument(parseDocument(source, limits), limits);
     return {
       ...parsed,
       fingerprint: contentHash({ format: 'json-schema', options, document: parsed.document }),

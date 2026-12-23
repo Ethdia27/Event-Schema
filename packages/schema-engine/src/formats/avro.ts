@@ -17,10 +17,11 @@ import {
   DEFAULT_LIMITS,
   type FormatAdapter,
   type ParsedSchema,
+  type ParseLimits,
   type PayloadCodec,
   type PayloadValidator,
 } from '../adapter.js';
-import { parseDocument, parseError, tryParseDocument } from '../documents.js';
+import { ListLimit, parseDocument, parseError, tryParseDocument } from '../documents.js';
 import { type Check, compileWalk, isRecord, issue, type WalkHooks } from './compiled-walk.js';
 
 const PRIMITIVES: Record<string, SchemaNode['kind']> = {
@@ -70,6 +71,11 @@ const KNOWN_KEYS = new Set([
 class AvroConverter {
   readonly definitions: Record<string, SchemaNode> = {};
   readonly #declared = new Set<string>();
+  readonly #branches: ListLimit;
+
+  constructor(limits: ParseLimits) {
+    this.#branches = new ListLimit(limits.maxBranches, 'options');
+  }
 
   convert(schema: JsonValue, namespace: string, at: string): SchemaNode {
     if (typeof schema === 'string') return this.#named(schema, namespace, at);
@@ -124,9 +130,11 @@ class AvroConverter {
     if (branches.length === 0) throw parseError(`${at}: a union needs at least one branch`);
     if (branches.some(Array.isArray))
       throw parseError(`${at}: a union cannot directly contain another union`);
+    this.#branches.add(branches.length);
     const nodes = branches.map((b, i) => this.convert(b, namespace, `${at}<${i}>`));
     const labels = nodes.map((n) => (n.kind === 'ref' ? n.ref : (n.native ?? n.kind)));
-    const duplicate = labels.find((l, i) => labels.indexOf(l) !== i);
+    const seen = new Set<string>();
+    const duplicate = labels.find((l) => seen.size === seen.add(l).size);
     if (duplicate) throw parseError(`${at}: a union cannot contain "${duplicate}" twice`);
     const variants = nodes.filter((n) => n.kind !== 'null');
     const nullable = variants.length < nodes.length;
@@ -271,8 +279,11 @@ function extras(s: JsonObject): Pick<NodeBase, 'description' | 'extensions'> {
   };
 }
 
-export function parseAvroDocument(document: JsonValue): { schema: UniversalSchema; document: JsonValue } {
-  const converter = new AvroConverter();
+export function parseAvroDocument(
+  document: JsonValue,
+  limits: ParseLimits,
+): { schema: UniversalSchema; document: JsonValue } {
+  const converter = new AvroConverter(limits);
   const root = converter.convert(document, '', 'schema');
   try {
     avroType(document);
@@ -462,7 +473,7 @@ export const avroAdapter: FormatAdapter = {
   },
   parse(source, options, limits): ParsedSchema {
     // A bare type name such as "string" is valid Avro but not useful as an event, so JSON is required.
-    const parsed = parseAvroDocument(parseDocument(source, limits));
+    const parsed = parseAvroDocument(parseDocument(source, limits), limits);
     return { ...parsed, fingerprint: contentHash({ format: 'avro', options, document: parsed.document }) };
   },
   compile: (parsed, options) => compileAvro(parsed.schema, options),

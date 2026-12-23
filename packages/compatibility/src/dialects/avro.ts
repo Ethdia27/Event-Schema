@@ -24,18 +24,33 @@ export const avroDialect: CompatibilityDialect = {
   matchFields(before, after): FieldMatch[] {
     const matches: FieldMatch[] = [];
     const taken = new Set<Field>();
+    const byName = new Map(after.fields.map((f) => [f.name, f]));
+    const byAlias = new Map<string, Field[]>();
+    const position = new Map(after.fields.map((f, i) => [f, i]));
+    for (const field of after.fields) {
+      for (const alias of field.aliases ?? []) {
+        const known = byAlias.get(alias);
+        if (known) known.push(field);
+        else byAlias.set(alias, [field]);
+      }
+    }
+    const unmatched: Field[] = [];
     for (const old of before.fields) {
-      const next = after.fields.find((f) => f.name === old.name);
-      if (next) {
+      const next = byName.get(old.name);
+      if (!next) unmatched.push(old);
+      else {
         matches.push({ before: old, after: next, by: 'name' });
         taken.add(next);
       }
     }
-    for (const old of before.fields) {
-      if (matches.some((m) => m.before === old)) continue;
-      const next = after.fields.find(
-        (f) => !taken.has(f) && (f.aliases?.includes(old.name) || old.aliases?.includes(f.name)),
-      );
+    for (const old of unmatched) {
+      const candidates = [
+        ...(byAlias.get(old.name) ?? []),
+        ...(old.aliases ?? []).flatMap((alias) => byName.get(alias) ?? []),
+      ];
+      const [next] = candidates
+        .filter((f) => !taken.has(f))
+        .sort((a, b) => position.get(a)! - position.get(b)!);
       if (next) {
         matches.push({ before: old, after: next, by: 'alias' });
         taken.add(next);

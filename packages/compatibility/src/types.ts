@@ -132,11 +132,17 @@ export interface CompatibilityOptions {
    * requires ProtoJSON compatibility, where they do.
    */
   protobufEncoding: 'binary' | 'json';
+  /**
+   * Bounds the work of one check over all versions involved. One step is about one field compared. Only
+   * huge schemas, and small ones that repeat large definitions in many forms, come near the default.
+   */
+  maxSteps: number;
 }
 
 export const DEFAULT_OPTIONS: CompatibilityOptions = {
   openContentModel: 'lenient',
   protobufEncoding: 'binary',
+  maxSteps: 2_000_000,
 };
 
 export type ConcreteNode = Exclude<SchemaNode, { kind: 'ref' }>;

@@ -61,7 +61,7 @@ export class FormatRegistry {
   parse(format: string, source: string, options: FormatOptions = {}): ParsedSchema {
     const adapter = this.get(format);
     this.#checkSize(source);
-    return adapter.parse(source, options, this.limits);
+    return withoutOverflow(() => adapter.parse(source, options, this.limits));
   }
 
   listEntries(format: string, source: string): SourceEntry[] {
@@ -71,7 +71,7 @@ export class FormatRegistry {
   }
 
   compile(parsed: ParsedSchema, options: CompileOptions = {}): PayloadValidator {
-    return this.get(parsed.schema.format).compile(parsed, options);
+    return withoutOverflow(() => this.get(parsed.schema.format).compile(parsed, options));
   }
 
   codec(parsed: ParsedSchema): PayloadCodec {
@@ -86,5 +86,18 @@ export class FormatRegistry {
         `Schema source is ${bytes} bytes; the limit is ${this.limits.maxSourceBytes}`,
       );
     }
+  }
+}
+
+/** Long chains of references can exhaust the stack although the document itself is flat. */
+function withoutOverflow<T>(work: () => T): T {
+  try {
+    return work();
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    throw new EventSchemaError(
+      'SCHEMA_PARSE_ERROR',
+      'The schema is nested too deeply, or refers in long chains',
+    );
   }
 }

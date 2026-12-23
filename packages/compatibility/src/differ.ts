@@ -15,6 +15,8 @@ import {
   type UniversalSchema,
   variantLabel,
 } from '@eventschema/core';
+import { type Atom, Collector } from './collector.js';
+import type { Effort } from './effort.js';
 import { inferRenames } from './renames.js';
 import type {
   ChangeDraft,
@@ -28,16 +30,8 @@ import type {
   Ruling,
   Verdict,
 } from './types.js';
-import { broken, isProven, ok, unknown, worst } from './verdicts.js';
+import { broken, isProven, ok, unknown, worst, worstOf } from './verdicts.js';
 
-/** A change with paths relative to the node it was found in. */
-export interface Atom extends ChangeDraft {
-  origin: number;
-  paths: string[];
-  omitted: number;
-}
-
-const MAX_PATHS = 50;
 const ANNOTATIONS = new Set(['description', 'title', 'deprecated']);
 
 /**
@@ -50,6 +44,7 @@ export class SchemaDiffer {
   readonly #dialect: CompatibilityDialect;
   readonly #options: CompatibilityOptions;
   readonly #contexts: Contexts;
+  readonly #effort: Effort;
   readonly #cache = new Map<SchemaNode, Map<SchemaNode, Atom[]>>();
   readonly #active = new Map<SchemaNode, Set<SchemaNode>>();
   readonly #hashes = new Map<SchemaNode, string>();
@@ -61,6 +56,7 @@ export class SchemaDiffer {
     after: UniversalSchema,
     dialect: CompatibilityDialect,
     options: CompatibilityOptions,
+    effort: Effort,
     mirror?: SchemaDiffer,
   ) {
     this.#before = before;
@@ -68,6 +64,7 @@ export class SchemaDiffer {
     this.#dialect = dialect;
     this.#options = options;
     this.#mirror = mirror;
+    this.#effort = effort;
     const inBefore = (node: SchemaNode): ConcreteNode => resolveNode(before, node);
     const inAfter = (node: SchemaNode): ConcreteNode => resolveNode(after, node);
     this.#contexts = {
@@ -93,13 +90,20 @@ export class SchemaDiffer {
   }
 
   #mirrored(): SchemaDiffer {
-    this.#mirror ??= new SchemaDiffer(this.#after, this.#before, this.#dialect, this.#options, this);
+    this.#mirror ??= new SchemaDiffer(
+      this.#after,
+      this.#before,
+      this.#dialect,
+      this.#options,
+      this.#effort,
+      this,
+    );
     return this.#mirror;
   }
 
   /** Worst backward verdict when `after` reads what `before` writes. */
   #readable(before: SchemaNode, after: SchemaNode): Verdict {
-    return worst(...this.#compare(before, after).map((atom) => atom.backward.verdict));
+    return worstOf(this.#compare(before, after).map((atom) => atom.backward.verdict));
   }
 
   #rule(judge: (context: ReadContext, side: 'backward' | 'forward') => Ruling): {
@@ -181,6 +185,7 @@ export class SchemaDiffer {
   }
 
   #compareConcrete(before: ConcreteNode, after: ConcreteNode): Atom[] {
+    this.#effort.spend(1);
     if (before === after) return [];
     const atoms: Atom[] = [];
     const special = (n: ConcreteNode) => n.kind === 'any' || n.kind === 'never' || n.kind === 'null';
@@ -190,20 +195,20 @@ export class SchemaDiffer {
         return [this.#typeChange(before, after), ...this.#opaque(before, after)];
       return this.#opaque(before, after);
     }
-    atoms.push(...this.#nullability(before, after));
+    append(atoms, this.#nullability(before, after));
     if (before.kind === 'union' || after.kind === 'union') {
-      atoms.push(...this.#compareUnions(before, after));
+      append(atoms, this.#compareUnions(before, after));
     } else if (before.kind === 'object' && after.kind === 'object') {
-      atoms.push(...this.#compareObjects(before, after), ...this.#constraints(before, after));
+      append(atoms, this.#compareObjects(before, after), this.#constraints(before, after));
     } else if (before.kind === 'array' && after.kind === 'array') {
-      atoms.push(...this.#compareArrays(before, after), ...this.#constraints(before, after));
+      append(atoms, this.#compareArrays(before, after), this.#constraints(before, after));
     } else if (before.kind === 'map' && after.kind === 'map') {
-      atoms.push(
-        ...nest(this.#compare(before.keys, after.keys), '{key}'),
-        ...nest(this.#compare(before.values, after.values), '{}'),
-      );
+      const found = new Collector(this.#effort);
+      found.add(this.#compare(before.keys, after.keys), '{key}');
+      found.add(this.#compare(before.values, after.values), '{}');
+      append(atoms, found.result());
     } else if (before.kind === 'enum' && after.kind === 'enum') {
-      atoms.push(...this.#compareEnums(before, after), ...this.#constraints(before, after));
+      append(atoms, this.#compareEnums(before, after), this.#constraints(before, after));
     } else {
       const sameType =
         before.kind === after.kind &&
@@ -214,9 +219,9 @@ export class SchemaDiffer {
       const isScalar = (n: ConcreteNode) => !['object', 'array', 'map', 'enum'].includes(n.kind);
       const hopeless =
         change?.backward.verdict === 'incompatible' && change.forward.verdict === 'incompatible';
-      if (isScalar(before) && isScalar(after) && !hopeless) atoms.push(...this.#constraints(before, after));
+      if (isScalar(before) && isScalar(after) && !hopeless) append(atoms, this.#constraints(before, after));
     }
-    atoms.push(...this.#opaque(before, after));
+    append(atoms, this.#opaque(before, after));
     for (const draft of this.#dialect.nodeChanges?.(before, after, this.#contexts) ?? [])
       atoms.push(this.#atom(draft));
     return atoms;
@@ -255,23 +260,26 @@ export class SchemaDiffer {
   // --- objects --------------------------------------------------------------------------------------
 
   #compareObjects(before: ObjectNode, after: ObjectNode): Atom[] {
-    const atoms: Atom[] = [];
+    this.#effort.spend(before.fields.length + after.fields.length);
+    const found = new Collector(this.#effort);
     const matches = this.#dialect.matchFields(before, after);
     const oldMatched = new Set(matches.map((m) => m.before));
     const newMatched = new Set(matches.map((m) => m.after));
     const removed = before.fields.filter((f) => !oldMatched.has(f));
     const added = after.fields.filter((f) => !newMatched.has(f));
-    const inferred = inferRenames(removed, added, (field) => this.#hash(field.schema));
+    const inferred = this.#effort.allowsGuess(removed.length * added.length)
+      ? inferRenames(removed, added, (field) => this.#hash(field.schema))
+      : [];
     const renamed = new Set(inferred.flatMap((m) => [m.before, m.after]));
 
-    for (const match of matches) atoms.push(...this.#compareField(match, before, after));
+    for (const match of matches) this.#compareField(match, before, after, found);
     for (const match of inferred) {
-      atoms.push(this.#inferredRename(match, before, after));
-      atoms.push(...nest(this.#compare(match.before.schema, match.after.schema), match.after.name));
+      found.add([this.#inferredRename(match, before, after)]);
+      found.add(this.#compare(match.before.schema, match.after.schema), match.after.name);
     }
     for (const field of removed) {
       if (renamed.has(field)) continue;
-      atoms.push(
+      found.add([
         this.#atom(
           {
             category: 'field_removed',
@@ -285,11 +293,11 @@ export class SchemaDiffer {
           },
           field.name,
         ),
-      );
+      ]);
     }
     for (const field of added) {
       if (renamed.has(field)) continue;
-      atoms.push(
+      found.add([
         this.#atom(
           {
             category: 'field_added',
@@ -303,12 +311,12 @@ export class SchemaDiffer {
           },
           field.name,
         ),
-      );
+      ]);
     }
     if (this.#dialect.contentModel && !this.#sameContentModel(before, after)) {
       const label = (o: ObjectNode) =>
         o.additional === true ? 'any' : o.additional === false ? 'none' : describeType(o.additional);
-      atoms.push(
+      found.add([
         this.#atom({
           category: 'content_model_changed',
           summary: `Undeclared fields: allowed values changed from ${label(before)} to ${label(after)}`,
@@ -320,9 +328,9 @@ export class SchemaDiffer {
               : this.#dialect.contentModel!(before, after, ctx),
           ),
         }),
-      );
+      ]);
     }
-    return merge(atoms);
+    return found.result();
   }
 
   #sameContentModel(before: ObjectNode, after: ObjectNode): boolean {
@@ -332,13 +340,15 @@ export class SchemaDiffer {
     return before.additional === after.additional;
   }
 
-  #compareField(match: FieldMatch, parentBefore: ObjectNode, parentAfter: ObjectNode): Atom[] {
+  #compareField(
+    match: FieldMatch,
+    parentBefore: ObjectNode,
+    parentAfter: ObjectNode,
+    found: Collector,
+  ): void {
     const { before, after } = match;
     const name = after.name;
-    const atoms: Atom[] = [];
-    const add = (draft: ChangeDraft): void => {
-      atoms.push(this.#atom(draft, name));
-    };
+    const add = (draft: ChangeDraft): void => found.add([this.#atom(draft, name)]);
     if (match.by === 'id_conflict') {
       add({
         category: 'field_id_changed',
@@ -419,7 +429,7 @@ export class SchemaDiffer {
         forward: ruling,
       });
     }
-    return [...atoms, ...nest(this.#compare(before.schema, after.schema), name)];
+    found.add(this.#compare(before.schema, after.schema), name);
   }
 
   #inferredRename(match: FieldMatch, before: ObjectNode, after: ObjectNode): Atom {
@@ -480,11 +490,14 @@ export class SchemaDiffer {
         }),
       ];
     }
-    const positional = old.flatMap((node, i) => nest(this.#compare(node, next[i]!), `[${i}]`));
-    return merge([...positional, ...nest(this.#compare(before.items, after.items), '[]')]);
+    const found = new Collector(this.#effort);
+    for (const [i, node] of old.entries()) found.add(this.#compare(node, next[i]!), `[${i}]`);
+    found.add(this.#compare(before.items, after.items), '[]');
+    return found.result();
   }
 
   #compareEnums(before: EnumNode, after: EnumNode): Atom[] {
+    this.#effort.spend(before.values.length + after.values.length);
     const atoms: Atom[] = [];
     const key = (v: EnumMember) => (this.#dialect.enumsByNumber ? `#${v.number}` : canonicalize(v.value));
     const old = new Map(before.values.map((v) => [key(v), v]));
@@ -600,11 +613,11 @@ export class SchemaDiffer {
     const pairs = this.#matchVariants(before, after);
     const oldMatched = new Set(pairs.map(([o]) => o));
     const newMatched = new Set(pairs.map(([, n]) => n));
-    const atoms: Atom[] = [];
+    const found = new Collector(this.#effort);
 
     for (const [o, n] of pairs) {
       const label = variantLabel(this.#after, after.variants[n]!, n);
-      atoms.push(...nest(this.#compare(before.variants[o]!, after.variants[n]!), `<${label}>`));
+      found.add(this.#compare(before.variants[o]!, after.variants[n]!), `<${label}>`);
     }
     const offered = ok(
       'union-option-offered',
@@ -613,7 +626,7 @@ export class SchemaDiffer {
     after.variants.forEach((variant, i) => {
       if (newMatched.has(i)) return;
       const label = variantLabel(this.#after, variant, i);
-      atoms.push(
+      found.add([
         this.#atom(
           {
             category: 'variant_added',
@@ -624,12 +637,12 @@ export class SchemaDiffer {
           },
           `<${label}>`,
         ),
-      );
+      ]);
     });
     before.variants.forEach((variant, i) => {
       if (oldMatched.has(i)) return;
       const label = variantLabel(this.#before, variant, i);
-      atoms.push(
+      found.add([
         this.#atom(
           {
             category: 'variant_removed',
@@ -640,10 +653,10 @@ export class SchemaDiffer {
           },
           `<${label}>`,
         ),
-      );
+      ]);
     });
-    atoms.push(...this.#exclusivity(before, after, atoms.length > 0));
-    return merge(atoms);
+    found.add(this.#exclusivity(before, after, !found.isEmpty));
+    return found.result();
   }
 
   /** One side is a union and the other is not: `string` became `string | integer`, or the reverse. */
@@ -834,29 +847,7 @@ function constraintLabel(value: JsonValue | undefined): string {
   return typeof value === 'string' ? value : canonicalize(value);
 }
 
-/** Moves changes found in a child under the child's path. */
-function nest(atoms: Atom[], segment: string): Atom[] {
-  if (atoms.length === 0) return atoms;
-  const join = (path: string) =>
-    path === '' || /^[[{<]/.test(path) ? `${segment}${path}` : `${segment}.${path}`;
-  return atoms.map((atom) => ({ ...atom, paths: atom.paths.map(join) }));
-}
-
-/** Combines occurrences of one underlying change that was reached along several paths. */
-export function merge(atoms: Atom[]): Atom[] {
-  const byOrigin = new Map<number, Atom>();
-  for (const atom of atoms) {
-    const existing = byOrigin.get(atom.origin);
-    if (!existing) {
-      byOrigin.set(atom.origin, atom);
-      continue;
-    }
-    const paths = [...new Set([...existing.paths, ...atom.paths])];
-    byOrigin.set(atom.origin, {
-      ...existing,
-      paths: paths.slice(0, MAX_PATHS),
-      omitted: existing.omitted + atom.omitted + Math.max(0, paths.length - MAX_PATHS),
-    });
-  }
-  return [...byOrigin.values()];
+/** Unlike `push(...list)`, this has no limit on the length of the lists. */
+function append(atoms: Atom[], ...lists: Atom[][]): void {
+  for (const list of lists) for (const atom of list) atoms.push(atom);
 }

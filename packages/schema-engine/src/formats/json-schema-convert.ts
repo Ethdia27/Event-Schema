@@ -65,10 +65,18 @@ export class JsonSchemaConverter {
   readonly #ids = new Map<string, string>();
   readonly #anchors = new Map<string, string>();
   readonly #names = new Map<string, string>();
+  readonly #takenNames = new Set<string>();
   readonly #converting = new Set<string>();
+  readonly #sizes = new WeakMap<object, number>();
+  /** How much the result may still repeat, and how much may still be copied on the way there. */
+  #copiesLeft: number;
+  #stepsLeft: number;
 
-  constructor(document: JsonValue) {
+  /** `maxCopies` bounds what `allOf` and uninterpreted keywords may repeat from other places. */
+  constructor(document: JsonValue, maxCopies: number) {
     this.#document = document;
+    this.#copiesLeft = maxCopies;
+    this.#stepsLeft = 20 * maxCopies;
     this.#index();
     this.#rejectInfiniteRecursion();
   }
@@ -101,6 +109,8 @@ export class JsonSchemaConverter {
         node = this.#keepOpaque(node, 'allOf', this.#closure({ allOf: s.allOf! }, pointer));
         break;
       }
+      // The result so far was only a step on the way, unless it was there before.
+      if (i > 0 && merged !== node) this.#copiesLeft += this.#sizeOf(node);
       node = merged;
     }
     for (const mode of ['anyOf', 'oneOf'] as const) {
@@ -352,7 +362,9 @@ export class JsonSchemaConverter {
       }
     };
     visit(fragment, pointer);
-    return Object.keys(reachable).length > 0 ? { ...fragment, $reachable: reachable } : fragment;
+    const closure = Object.keys(reachable).length > 0 ? { ...fragment, $reachable: reachable } : fragment;
+    this.#spend(closure);
+    return closure;
   }
 
   // --- references ---------------------------------------------------------------------------------------
@@ -440,9 +452,10 @@ export class JsonSchemaConverter {
     const parent = segments.at(-2);
     const short =
       parent === '$defs' || parent === 'definitions' || parent === 'schemas' ? segments.at(-1)! : undefined;
-    const taken = new Set(this.#names.values());
-    const name = pointer === '' ? '#' : short !== undefined && !taken.has(short) ? short : `#${pointer}`;
+    const name =
+      pointer === '' ? '#' : short !== undefined && !this.#takenNames.has(short) ? short : `#${pointer}`;
     this.#names.set(pointer, name);
+    this.#takenNames.add(name);
     return name;
   }
 
@@ -480,7 +493,30 @@ export class JsonSchemaConverter {
   }
 
   #intersect(a: SchemaNode, b: SchemaNode): SchemaNode | null {
-    return mergeNodes(a, b, (node) => this.#deref(node));
+    return mergeNodes(a, b, { deref: (node) => this.#deref(node), spend: (copy) => this.#spend(copy) });
+  }
+
+  #spend(copy: object): void {
+    const size = this.#sizeOf(copy);
+    this.#copiesLeft -= size;
+    this.#stepsLeft -= size;
+    if (this.#copiesLeft >= 0 && this.#stepsLeft >= 0) return;
+    throw parseError(
+      'The schema repeats large definitions in too many places',
+      undefined,
+      'Refer to them with a plain "$ref", without "allOf" or other keywords next to it.',
+    );
+  }
+
+  #sizeOf(value: unknown): number {
+    if (value === null || typeof value !== 'object') return 0;
+    let size = this.#sizes.get(value);
+    if (size === undefined) {
+      size = Array.isArray(value) ? value.length : 1;
+      for (const child of Object.values(value)) size += this.#sizeOf(child);
+      this.#sizes.set(value, size);
+    }
+    return size;
   }
 
   #acceptsNull(node: SchemaNode): boolean {

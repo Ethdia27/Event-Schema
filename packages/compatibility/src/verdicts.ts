@@ -2,7 +2,9 @@ import type { ChangeCategory, Ruling, Severity, Verdict } from './types.js';
 
 const RANK: Record<Verdict, number> = { compatible: 0, warning: 1, unknown: 2, incompatible: 3 };
 
-export function worst(...verdicts: Verdict[]): Verdict {
+export const worst = (...verdicts: Verdict[]): Verdict => worstOf(verdicts);
+
+export function worstOf(verdicts: readonly Verdict[]): Verdict {
   return verdicts.reduce((a, b) => (RANK[b] > RANK[a] ? b : a), 'compatible' as Verdict);
 }
 
