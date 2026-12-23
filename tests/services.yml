@@ -1,0 +1,92 @@
+# Everything the integration tests talk to. Used by contributors and by CI:
+#
+#   pnpm services:up      starts them, on ports that do not collide with your own
+#   pnpm test:all         runs every test, with the addresses in services.env
+#   pnpm services:down    stops them and removes their data
+#
+# There are no accounts here: these containers hold nothing and only listen on this machine.
+name: eventschema-tests
+services:
+  postgres:
+    image: postgres:17-alpine
+    command: ["postgres", "-c", "max_connections=200", "-c", "fsync=off"]
+    environment: { POSTGRES_HOST_AUTH_METHOD: trust }
+    ports: ["127.0.0.1:55432:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      {
+        test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"],
+        interval: 1s,
+        timeout: 3s,
+        retries: 60,
+      }
+
+  redis:
+    image: redis:8-alpine
+    ports: ["127.0.0.1:56379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 1s, timeout: 3s, retries: 60 }
+
+  kafka:
+    image: apache/kafka:4.1.1
+    ports: ["127.0.0.1:59092:59092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: HOST://0.0.0.0:59092,INTERNAL://localhost:9092,CONTROLLER://localhost:9093
+      KAFKA_ADVERTISED_LISTENERS: HOST://127.0.0.1:59092,INTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: HOST:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: -Xmx512m
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "localhost:9092"]
+      interval: 3s
+      timeout: 15s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    ports: ["127.0.0.1:55672:5672"]
+    healthcheck:
+      {
+        test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"],
+        interval: 3s,
+        timeout: 15s,
+        retries: 30,
+      }
+
+  nats:
+    image: nats:2-alpine
+    command: ["-js", "-m", "8222"]
+    ports: ["127.0.0.1:54222:4222"]
+    healthcheck:
+      {
+        test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8222/healthz"],
+        interval: 1s,
+        timeout: 3s,
+        retries: 60,
+      }
+
+  pubsub:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    command: ["gcloud", "beta", "emulators", "pubsub", "start", "--host-port=0.0.0.0:8085", "--project=test"]
+    ports: ["127.0.0.1:58085:8085"]
+    healthcheck:
+      { test: ["CMD", "curl", "-sf", "http://127.0.0.1:8085"], interval: 2s, timeout: 5s, retries: 60 }
+
+  # Imitates EventBridge and SQS.
+  moto:
+    image: motoserver/moto:5.1.18
+    ports: ["127.0.0.1:55000:5000"]
+    healthcheck:
+      test:
+        ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:5000/moto-api/')"]
+      interval: 2s
+      timeout: 5s
+      retries: 60

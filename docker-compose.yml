@@ -1,0 +1,83 @@
+# EventSchema with PostgreSQL and Redis on one machine.
+#
+#   cp .env.example .env        and fill in the two passwords
+#   docker compose up --build --detach --wait
+#   docker compose run --rm api node dist/admin.js create-organisation acme --name "Acme"
+#
+# The last command prints the first API key. Open http://localhost:8080 and sign in with it.
+
+services:
+  api:
+    build: .
+    image: eventschema
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://eventschema:${EVENTSCHEMA_DB_PASSWORD:?Set it in .env}@postgres:5432/eventschema
+      REDIS_URL: redis://redis:6379
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-0}
+    ports:
+      # Only this machine can connect. Put a proxy that terminates TLS in front before opening it up.
+      - "${EVENTSCHEMA_BIND:-127.0.0.1}:${EVENTSCHEMA_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 20s
+
+  migrate:
+    image: eventschema
+    command: ["node", "dist/admin.js", "migrate"]
+    environment:
+      DATABASE_URL: postgres://eventschema:${EVENTSCHEMA_DB_PASSWORD:?Set it in .env}@postgres:5432/eventschema
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set it in .env}
+      EVENTSCHEMA_DB_PASSWORD: ${EVENTSCHEMA_DB_PASSWORD:?Set it in .env}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./docker/create-database.sh:/docker-entrypoint-initdb.d/create-database.sh:ro
+    healthcheck:
+      # The server that runs during initialisation only listens on a socket, so ask over TCP.
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    # Holds nothing but counters for rate limits, so there is nothing to save.
+    command:
+      [
+        "redis-server",
+        "--save",
+        "",
+        "--appendonly",
+        "no",
+        "--maxmemory",
+        "128mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+      ]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres:

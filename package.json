@@ -18,6 +18,9 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:all": "node --env-file=tests/services.env node_modules/vitest/vitest.mjs run",
+    "services:up": "docker compose --file tests/services.yml up --detach --wait",
+    "services:down": "docker compose --file tests/services.yml down --volumes",
     "bench": "node tests/benchmarks/run.mjs"
   },
   "devDependencies": {

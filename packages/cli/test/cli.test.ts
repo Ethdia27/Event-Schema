@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -480,5 +480,27 @@ describe.runIf(existsSync(bin))('the executable', () => {
       stdout: '{\n  "schemas": [],\n  "more": false\n}\n',
     });
     expect(call('nonsense').status).toBe(2);
+  });
+
+  it('finishes its work, with its own exit code, when nobody reads its output', async () => {
+    /** Closes the pipe before the program has written anything, like `| true` would. */
+    const unread = (...args: string[]) =>
+      new Promise<number | null>((resolve, reject) => {
+        const child = spawn('node', [bin, ...args], { cwd, stdio: ['ignore', 'pipe', 'ignore'] });
+        child.stdout.destroy();
+        child.on('error', reject).on('close', resolve);
+      });
+    const schema = (type: string) =>
+      JSON.stringify({ type: 'object', properties: { id: { type } }, required: ['id'] });
+    const names = Array.from({ length: 5 }, (_, i) => `event-${i}.json`);
+    for (const name of names) writeFileSync(join(cwd, name), schema('string'));
+
+    expect(await unread('init')).toBe(0);
+    expect(await unread('register', ...names)).toBe(0);
+    const { stdout } = spawnSync('node', [bin, 'list', '--json'], { cwd, encoding: 'utf8' });
+    expect(JSON.parse(stdout).schemas).toHaveLength(names.length);
+
+    for (const name of names) writeFileSync(join(cwd, name), schema('integer'));
+    expect(await unread('check', ...names)).toBe(1);
   });
 });

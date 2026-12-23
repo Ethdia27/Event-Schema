@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PNPM_VERSION: 10.28.0
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm install --global "pnpm@$PNPM_VERSION"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: node scripts/check-licences.mjs
+      - run: pnpm audit --prod --audit-level high
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm install --global "pnpm@$PNPM_VERSION"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      # Generated code is compiled and run in each language.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: python3 -m pip install "pydantic>=2,<3"
+      - name: Download Jackson
+        run: |
+          mkdir -p "$RUNNER_TEMP/jackson"
+          for name in annotations core databind; do
+            curl --fail --silent --show-error --location --output "$RUNNER_TEMP/jackson/$name.jar" \
+              "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-$name/2.18.2/jackson-$name-2.18.2.jar"
+          done
+          echo "JACKSON_JARS=$RUNNER_TEMP/jackson" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      # Some tests start the built server and command-line tool.
+      - run: pnpm build:packages
+      - run: pnpm services:up
+      - run: pnpm test:all --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/tests.json"
+      - run: node scripts/check-skipped.mjs "$RUNNER_TEMP/tests.json"
+      - if: failure()
+        run: docker compose --file tests/services.yml logs --tail 100
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build --tag eventschema .
+      - run: docker/smoke-test.sh
+
+  action:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - id: good
+        uses: ./
+        with:
+          working-directory: examples/ecommerce
+      - name: Prepare a breaking change
+        working-directory: examples/ecommerce
+        run: |
+          jq '.required += ["added_without_default"] | .properties.added_without_default = {"type": "string"}' \
+            schemas/commerce/order.created.json > "$RUNNER_TEMP/changed.json"
+          mv "$RUNNER_TEMP/changed.json" schemas/commerce/order.created.json
+      - id: bad
+        uses: ./
+        continue-on-error: true
+        with:
+          working-directory: examples/ecommerce
+          base: ""
+      - name: The first check passes, and the second one does not
+        run: test "${{ steps.good.outputs.passed }}" = true && test "${{ steps.bad.outputs.passed }}" = false

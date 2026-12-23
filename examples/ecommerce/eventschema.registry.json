@@ -1,0 +1,1075 @@
+{
+  "version": 1,
+  "users": [],
+  "keyHashes": [],
+  "tenants": [
+    {
+      "organisation": {
+        "id": "org_01mag4395814ebz6ry76thpy4k",
+        "slug": "local",
+        "name": "Local registry",
+        "settings": {
+          "defaultCompatibilityPolicy": "BACKWARD",
+          "allowSelfApproval": true,
+          "deletionRequiresDeprecation": true,
+          "deletionRetentionDays": 30,
+          "staleAfterHours": 168,
+          "failingErrorRate": 0.05
+        },
+        "createdAt": "2026-12-23T00:16:26.280Z"
+      },
+      "tables": {
+        "projects": [
+          {
+            "id": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "slug": "default",
+            "name": "Default",
+            "description": "",
+            "createdAt": "2026-12-23T00:16:26.280Z"
+          }
+        ],
+        "namespaces": [
+          {
+            "id": "ns_01mag4395bhkfxek5s7pxpw4y7",
+            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "name": "default",
+            "description": "",
+            "owner": null,
+            "compatibilityPolicy": null,
+            "createdAt": "2026-12-23T00:16:26.280Z"
+          },
+          {
+            "id": "ns_01mag439crbww8hmkdh7b19dmg",
+            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "name": "commerce",
+            "description": "",
+            "owner": null,
+            "compatibilityPolicy": null,
+            "createdAt": "2026-12-23T00:16:26.520Z"
+          },
+          {
+            "id": "ns_01mag439d79bgwbe1t2pbxgabv",
+            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "name": "payments",
+            "description": "",
+            "owner": null,
+            "compatibilityPolicy": null,
+            "createdAt": "2026-12-23T00:16:26.535Z"
+          },
+          {
+            "id": "ns_01mag439dhwvsrshraqw5dmxka",
+            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "name": "inventory",
+            "description": "",
+            "owner": null,
+            "compatibilityPolicy": null,
+            "createdAt": "2026-12-23T00:16:26.545Z"
+          },
+          {
+            "id": "ns_01mag439dq6fvgpwbe28gj49tn",
+            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "name": "logistics",
+            "description": "",
+            "owner": null,
+            "compatibilityPolicy": null,
+            "createdAt": "2026-12-23T00:16:26.551Z"
+          },
+          {
+            "id": "ns_01mag439e3ys3w1kzbvvy8qpvt",
+            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "name": "identity",
+            "description": "",
+            "owner": null,
+            "compatibilityPolicy": null,
+            "createdAt": "2026-12-23T00:16:26.563Z"
+          }
+        ],
+        "events": [
+          {
+            "id": "evt_01mag439crbww8hmkdh7b19dmh",
+            "namespace": "commerce",
+            "name": "order.cancelled",
+            "createdAt": "2026-12-23T00:16:26.520Z"
+          },
+          {
+            "id": "evt_01mag439d01qkdh2eyw783frkq",
+            "namespace": "commerce",
+            "name": "order.created",
+            "createdAt": "2026-12-23T00:16:26.528Z"
+          },
+          {
+            "id": "evt_01mag439d79bgwbe1t2pbxgabw",
+            "namespace": "payments",
+            "name": "payment.captured",
+            "createdAt": "2026-12-23T00:16:26.535Z"
+          },
+          {
+            "id": "evt_01mag439datyttm306kyx3jqa0",
+            "namespace": "payments",
+            "name": "payment.failed",
+            "createdAt": "2026-12-23T00:16:26.538Z"
+          },
+          {
+            "id": "evt_01mag439dddm7139tg33nve059",
+            "namespace": "payments",
+            "name": "refund.issued",
+            "createdAt": "2026-12-23T00:16:26.541Z"
+          },
+          {
+            "id": "evt_01mag439dhwvsrshraqw5dmxkb",
+            "namespace": "inventory",
+            "name": "stock.depleted",
+            "createdAt": "2026-12-23T00:16:26.545Z"
+          },
+          {
+            "id": "evt_01mag439dmfydepjbnsjby36gv",
+            "namespace": "inventory",
+            "name": "stock.reserved",
+            "createdAt": "2026-12-23T00:16:26.548Z"
+          },
+          {
+            "id": "evt_01mag439dq6fvgpwbe28gj49tp",
+            "namespace": "logistics",
+            "name": "shipment.delivered",
+            "createdAt": "2026-12-23T00:16:26.551Z"
+          },
+          {
+            "id": "evt_01mag439dv59g96knks6ndevjd",
+            "namespace": "logistics",
+            "name": "shipment.dispatched",
+            "createdAt": "2026-12-23T00:16:26.555Z"
+          },
+          {
+            "id": "evt_01mag439e3ys3w1kzbvvy8qpvv",
+            "namespace": "identity",
+            "name": "customer.registered",
+            "createdAt": "2026-12-23T00:16:26.563Z"
+          }
+        ],
+        "schemas": [
+          {
+            "id": "sch_01mag439cqewy5qfe62e8qy9jr",
+            "namespace": "commerce",
+            "name": "order.cancelled",
+            "format": "json-schema",
+            "description": "An order will not be fulfilled. Reserved stock can be released.",
+            "owner": "commerce",
+            "compatibilityPolicy": "BACKWARD",
+            "tags": ["core"],
+            "metadata": {},
+            "status": "active",
+            "latestVersion": 1,
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.519Z",
+            "updatedAt": "2026-12-23T00:16:26.523Z",
+            "deletedAt": null
+          },
+          {
+            "id": "sch_01mag439d01qkdh2eyw783frkp",
+            "namespace": "commerce",
+            "name": "order.created",
+            "format": "json-schema",
+            "description": "A customer placed an order and it passed the first checks.",
+            "owner": "commerce",
+            "compatibilityPolicy": "BACKWARD",
+            "tags": ["core"],
+            "metadata": {},
+            "status": "active",
+            "latestVersion": 1,
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.528Z",
+            "updatedAt": "2026-12-23T00:16:26.531Z",
+            "deletedAt": null
+          },
+          {
+            "id": "sch_01mag439d79bgwbe1t2pbxgabt",
+            "namespace": "payments",
+            "name": "payment.captured",
+            "format": "avro",
+            "description": "Money for an order was received.",
+            "owner": "payments",
+            "compatibilityPolicy": "BACKWARD",
+            "tags": ["core"],
+            "metadata": {},
+            "status": "active",
+            "latestVersion": 1,
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.535Z",
+            "updatedAt": "2026-12-23T00:16:26.536Z",
+            "deletedAt": null
+          },
+          {
+            "id": "sch_01mag439datyttm306kyx3jq9z",
+            "namespace": "payments",
+            "name": "payment.failed",
+            "format": "avro",
+            "description": "A payment attempt was declined or timed out.",
+            "owner": "payments",
+            "compatibilityPolicy": "BACKWARD",
+            "tags": ["core"],
+            "metadata": {},
+            "status": "active",
+            "latestVersion": 1,
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.538Z",
+            "updatedAt": "2026-12-23T00:16:26.539Z",
+            "deletedAt": null
+          },
+          {
+            "id": "sch_01mag439dddm7139tg33nve058",
+            "namespace": "payments",
+            "name": "refund.issued",
+            "format": "avro",
+            "description": "Money was returned to a customer.",
+            "owner": "payments",
+            "compatibilityPolicy": "BACKWARD",
+            "tags": ["core"],
+            "metadata": {},
+            "status": "active",
+            "latestVersion": 1,
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.541Z",
+            "updatedAt": "2026-12-23T00:16:26.542Z",
+            "deletedAt": null
+          },
+          {
+            "id": "sch_01mag439dhwvsrshraqw5dmxk9",
+            "namespace": "inventory",
+            "name": "stock.depleted",
+            "format": "protobuf",
+            "description": "A product can no longer be ordered.",
+            "owner": "fulfilment",
+            "compatibilityPolicy": "BACKWARD",
+            "tags": [],
+            "metadata": {},
+            "status": "active",
+            "latestVersion": 1,
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.545Z",
+            "updatedAt": "2026-12-23T00:16:26.546Z",
+            "deletedAt": null
+          },
+          {
+            "id": "sch_01mag439dmfydepjbnsjby36gt",
+            "namespace": "inventory",
+            "name": "stock.reserved",
+            "format": "protobuf",
+            "description": "Units were set aside for an order.",
+            "owner": "fulfilment",
+            "compatibilityPolicy": "BACKWARD",
+            "tags": [],
+            "metadata": {},
+            "status": "active",
+            "latestVersion": 1,
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.548Z",
+            "updatedAt": "2026-12-23T00:16:26.549Z",
+            "deletedAt": null
+          },
+          {
+            "id": "sch_01mag439dq6fvgpwbe28gj49tm",
+            "namespace": "logistics",
+            "name": "shipment.delivered",
+            "format": "json-schema",
+            "description": "The carrier confirmed the delivery.",
+            "owner": "fulfilment",
+            "compatibilityPolicy": "BACKWARD",
+            "tags": [],
+            "metadata": {},
+            "status": "active",
+            "latestVersion": 1,
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.551Z",
+            "updatedAt": "2026-12-23T00:16:26.552Z",
+            "deletedAt": null
+          },
+          {
+            "id": "sch_01mag439dv59g96knks6ndevjc",
+            "namespace": "logistics",
+            "name": "shipment.dispatched",
+            "format": "json-schema",
+            "description": "A parcel left the warehouse.",
+            "owner": "fulfilment",
+            "compatibilityPolicy": "BACKWARD",
+            "tags": [],
+            "metadata": {},
+            "status": "active",
+            "latestVersion": 1,
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.555Z",
+            "updatedAt": "2026-12-23T00:16:26.557Z",
+            "deletedAt": null
+          },
+          {
+            "id": "sch_01mag439e2mh3jhkkyjt7h5ktc",
+            "namespace": "identity",
+            "name": "customer.registered",
+            "format": "asyncapi",
+            "description": "Someone created a customer account.",
+            "owner": "identity",
+            "compatibilityPolicy": "BACKWARD",
+            "tags": ["pii"],
+            "metadata": {},
+            "status": "active",
+            "latestVersion": 1,
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.562Z",
+            "updatedAt": "2026-12-23T00:16:26.565Z",
+            "deletedAt": null
+          }
+        ],
+        "versions": [
+          {
+            "id": "ver_01mag439cv6dgkbs0xv9j6pj14",
+            "schemaId": "sch_01mag439cqewy5qfe62e8qy9jr",
+            "version": 1,
+            "state": "published",
+            "source": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"order.cancelled\",\n  \"description\": \"An order will not be fulfilled. Reserved stock can be released.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"order_id\": { \"type\": \"string\", \"format\": \"uuid\" },\n    \"reason\": { \"type\": \"string\", \"enum\": [\"customer_request\", \"payment_failed\", \"out_of_stock\", \"fraud\"] },\n    \"cancelled_at\": { \"type\": \"string\", \"format\": \"date-time\" }\n  },\n  \"required\": [\"order_id\", \"reason\", \"cancelled_at\"]\n}\n",
+            "formatOptions": {},
+            "fingerprint": "489127aaab7a7c34ba0f833b2f6bbf52ba09e3d03b42f595468ca7fbced7dd32",
+            "changelog": "",
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.523Z",
+            "publishedAt": "2026-12-23T00:16:26.523Z",
+            "deprecation": null
+          },
+          {
+            "id": "ver_01mag439d3qe9n50exr6m5c489",
+            "schemaId": "sch_01mag439d01qkdh2eyw783frkp",
+            "version": 1,
+            "state": "published",
+            "source": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"order.created\",\n  \"description\": \"A customer placed an order and it passed the first checks.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"order_id\": {\n      \"type\": \"string\",\n      \"format\": \"uuid\",\n      \"description\": \"Identifies the order in every later event.\"\n    },\n    \"customer_id\": { \"type\": \"string\", \"description\": \"The customer who placed the order.\" },\n    \"placed_at\": {\n      \"type\": \"string\",\n      \"format\": \"date-time\",\n      \"description\": \"When the customer confirmed the order.\"\n    },\n    \"currency\": {\n      \"type\": \"string\",\n      \"enum\": [\"EUR\", \"GBP\", \"USD\"],\n      \"description\": \"Currency of every amount in this event.\"\n    },\n    \"total\": { \"type\": \"number\", \"minimum\": 0, \"description\": \"Amount to pay, including tax and shipping.\" },\n    \"channel\": {\n      \"type\": \"string\",\n      \"enum\": [\"web\", \"app\", \"store\"],\n      \"description\": \"Where the order was placed.\"\n    },\n    \"coupon_code\": { \"type\": [\"string\", \"null\"], \"description\": \"Coupon that was applied, if any.\" },\n    \"lines\": {\n      \"type\": \"array\",\n      \"minItems\": 1,\n      \"description\": \"What was ordered.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"sku\": { \"type\": \"string\", \"description\": \"Stock keeping unit.\" },\n          \"quantity\": { \"type\": \"integer\", \"minimum\": 1, \"description\": \"Number of units.\" },\n          \"unit_price\": { \"type\": \"number\", \"minimum\": 0, \"description\": \"Price of one unit, including tax.\" }\n        },\n        \"required\": [\"sku\", \"quantity\", \"unit_price\"]\n      }\n    }\n  },\n  \"required\": [\"order_id\", \"customer_id\", \"placed_at\", \"currency\", \"total\", \"lines\"]\n}\n",
+            "formatOptions": {},
+            "fingerprint": "a6aa83bbcf85a465cdaf2f58520395d0a747beb70ba90573fc478aa37a3f15f4",
+            "changelog": "",
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.531Z",
+            "publishedAt": "2026-12-23T00:16:26.531Z",
+            "deprecation": null
+          },
+          {
+            "id": "ver_01mag439d8ggymjjnffegt957j",
+            "schemaId": "sch_01mag439d79bgwbe1t2pbxgabt",
+            "version": 1,
+            "state": "published",
+            "source": "{\n  \"type\": \"record\",\n  \"name\": \"PaymentCaptured\",\n  \"namespace\": \"shop.payments\",\n  \"doc\": \"Money for an order was received.\",\n  \"fields\": [\n    { \"name\": \"payment_id\", \"type\": \"string\", \"doc\": \"Identifies the payment at the provider.\" },\n    { \"name\": \"order_id\", \"type\": \"string\" },\n    { \"name\": \"amount_minor\", \"type\": \"long\", \"doc\": \"Amount in the smallest unit of the currency.\" },\n    { \"name\": \"currency\", \"type\": { \"type\": \"enum\", \"name\": \"Currency\", \"symbols\": [\"EUR\", \"GBP\", \"USD\"] } },\n    { \"name\": \"method\", \"type\": \"string\", \"default\": \"card\" },\n    { \"name\": \"captured_at\", \"type\": { \"type\": \"long\", \"logicalType\": \"timestamp-millis\" } }\n  ]\n}\n",
+            "formatOptions": {},
+            "fingerprint": "935c75c36ddadcdcdffdef94a2ad12af0e5c3d5afabffc8359d2ca9d21064d98",
+            "changelog": "",
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.536Z",
+            "publishedAt": "2026-12-23T00:16:26.536Z",
+            "deprecation": null
+          },
+          {
+            "id": "ver_01mag439dbmvqvtwt924hc8afy",
+            "schemaId": "sch_01mag439datyttm306kyx3jq9z",
+            "version": 1,
+            "state": "published",
+            "source": "{\n  \"type\": \"record\",\n  \"name\": \"PaymentFailed\",\n  \"namespace\": \"shop.payments\",\n  \"doc\": \"A payment attempt was declined or timed out.\",\n  \"fields\": [\n    { \"name\": \"payment_id\", \"type\": \"string\" },\n    { \"name\": \"order_id\", \"type\": \"string\" },\n    { \"name\": \"reason\", \"type\": \"string\" },\n    { \"name\": \"is_final\", \"type\": \"boolean\", \"default\": false, \"doc\": \"True when no further attempt will be made.\" }\n  ]\n}\n",
+            "formatOptions": {},
+            "fingerprint": "b28ecb0d4a3a9c16b7a0c48631441252e2a5f66c9ff7a57e2d895185246d9a33",
+            "changelog": "",
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.539Z",
+            "publishedAt": "2026-12-23T00:16:26.539Z",
+            "deprecation": null
+          },
+          {
+            "id": "ver_01mag439den33ajqbq9na2azyx",
+            "schemaId": "sch_01mag439dddm7139tg33nve058",
+            "version": 1,
+            "state": "published",
+            "source": "{\n  \"type\": \"record\",\n  \"name\": \"RefundIssued\",\n  \"namespace\": \"shop.payments\",\n  \"doc\": \"Money was returned to a customer.\",\n  \"fields\": [\n    { \"name\": \"refund_id\", \"type\": \"string\" },\n    { \"name\": \"payment_id\", \"type\": \"string\" },\n    { \"name\": \"amount_minor\", \"type\": \"long\" },\n    { \"name\": \"reason\", \"type\": [\"null\", \"string\"], \"default\": null }\n  ]\n}\n",
+            "formatOptions": {},
+            "fingerprint": "adccebb57496730a79e4b8baa82861e8b03a4406e14387dd71fb695d6c5ef55c",
+            "changelog": "",
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.542Z",
+            "publishedAt": "2026-12-23T00:16:26.542Z",
+            "deprecation": null
+          },
+          {
+            "id": "ver_01mag439dj1ty5vjgsfkbvyegv",
+            "schemaId": "sch_01mag439dhwvsrshraqw5dmxk9",
+            "version": 1,
+            "state": "published",
+            "source": "syntax = \"proto3\";\n\npackage shop.inventory;\n\n// A product can no longer be ordered.\nmessage StockDepleted {\n  string sku = 1;\n  string warehouse = 2;\n  bool restock_ordered = 3;\n}\n",
+            "formatOptions": {
+              "messageType": "shop.inventory.StockDepleted"
+            },
+            "fingerprint": "467ce1556f4c78e15de4785c9e87255deff8995ff67ff441308dcac2efc24d8d",
+            "changelog": "",
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.546Z",
+            "publishedAt": "2026-12-23T00:16:26.546Z",
+            "deprecation": null
+          },
+          {
+            "id": "ver_01mag439dngcg8t958n60xf3p9",
+            "schemaId": "sch_01mag439dmfydepjbnsjby36gt",
+            "version": 1,
+            "state": "published",
+            "source": "syntax = \"proto3\";\n\npackage shop.inventory;\n\n// Units were set aside for an order.\nmessage StockReserved {\n  string order_id = 1;\n  repeated Reservation reservations = 2;\n  // Warehouse that holds the units.\n  string warehouse = 3;\n  int64 expires_at_ms = 4;\n\n  message Reservation {\n    string sku = 1;\n    int32 quantity = 2;\n  }\n}\n",
+            "formatOptions": {
+              "messageType": "shop.inventory.StockReserved"
+            },
+            "fingerprint": "c4336c848d98c7a3f565a146b0d7e0709cdd5bc5d4bd4c7552d461ea1871ed13",
+            "changelog": "",
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.549Z",
+            "publishedAt": "2026-12-23T00:16:26.549Z",
+            "deprecation": null
+          },
+          {
+            "id": "ver_01mag439dssrf00sx3c1tsychd",
+            "schemaId": "sch_01mag439dq6fvgpwbe28gj49tm",
+            "version": 1,
+            "state": "published",
+            "source": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"shipment.delivered\",\n  \"description\": \"The carrier confirmed the delivery.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"shipment_id\": { \"type\": \"string\" },\n    \"delivered_at\": { \"type\": \"string\", \"format\": \"date-time\" },\n    \"signed_by\": { \"type\": [\"string\", \"null\"] }\n  },\n  \"required\": [\"shipment_id\", \"delivered_at\"]\n}\n",
+            "formatOptions": {},
+            "fingerprint": "793d3d9087bb71da2e5eea446245c16a7d3e545685aecf6db7f344085f40d5e9",
+            "changelog": "",
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.552Z",
+            "publishedAt": "2026-12-23T00:16:26.552Z",
+            "deprecation": null
+          },
+          {
+            "id": "ver_01mag439dxbwmf0f1b5ab2a08r",
+            "schemaId": "sch_01mag439dv59g96knks6ndevjc",
+            "version": 1,
+            "state": "published",
+            "source": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"shipment.dispatched\",\n  \"description\": \"A parcel left the warehouse.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"shipment_id\": { \"type\": \"string\" },\n    \"order_id\": { \"type\": \"string\", \"format\": \"uuid\" },\n    \"carrier\": { \"type\": \"string\" },\n    \"tracking_number\": { \"type\": \"string\", \"maxLength\": 40 },\n    \"expected_on\": { \"type\": \"string\", \"format\": \"date\" }\n  },\n  \"required\": [\"shipment_id\", \"order_id\", \"carrier\", \"tracking_number\"]\n}\n",
+            "formatOptions": {},
+            "fingerprint": "08822893d275f81373a8968673731b823019be504846d923a122c73b9b9dd959",
+            "changelog": "",
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.557Z",
+            "publishedAt": "2026-12-23T00:16:26.557Z",
+            "deprecation": null
+          },
+          {
+            "id": "ver_01mag439e5q7fypgpfx60991yg",
+            "schemaId": "sch_01mag439e2mh3jhkkyjt7h5ktc",
+            "version": 1,
+            "state": "published",
+            "source": "asyncapi: 3.0.0\ninfo:\n  title: Identity events\n  version: 1.0.0\nchannels:\n  customers:\n    address: identity.customers\n    messages:\n      customerRegistered:\n        $ref: \"#/components/messages/customerRegistered\"\noperations:\n  publishCustomers:\n    action: send\n    channel:\n      $ref: \"#/channels/customers\"\ncomponents:\n  messages:\n    customerRegistered:\n      name: customer.registered\n      summary: Someone created a customer account.\n      payload:\n        type: object\n        properties:\n          customer_id: { type: string }\n          email: { type: string, format: email }\n          country: { type: string, minLength: 2, maxLength: 2 }\n          marketing_consent: { type: boolean, default: false }\n        required: [customer_id, email]\n",
+            "formatOptions": {
+              "message": "customer.registered"
+            },
+            "fingerprint": "5bea5b7be1e10b9ade109b2d53d0efcd3e879feebeb3df7e5fa6183908a7ad80",
+            "changelog": "",
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.565Z",
+            "publishedAt": "2026-12-23T00:16:26.565Z",
+            "deprecation": null
+          }
+        ],
+        "checks": [
+          {
+            "id": "chk_01mag439cv6dgkbs0xv9j6pj15",
+            "schemaId": "sch_01mag439cqewy5qfe62e8qy9jr",
+            "version": 1,
+            "policy": "BACKWARD",
+            "status": "compatible",
+            "compatible": true,
+            "against": [],
+            "report": {
+              "policy": "BACKWARD",
+              "status": "compatible",
+              "compatible": true,
+              "changes": [],
+              "checks": [],
+              "violations": [],
+              "summary": "There is no earlier version to compare with.",
+              "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
+            },
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.523Z"
+          },
+          {
+            "id": "chk_01mag439d3qe9n50exr6m5c48a",
+            "schemaId": "sch_01mag439d01qkdh2eyw783frkp",
+            "version": 1,
+            "policy": "BACKWARD",
+            "status": "compatible",
+            "compatible": true,
+            "against": [],
+            "report": {
+              "policy": "BACKWARD",
+              "status": "compatible",
+              "compatible": true,
+              "changes": [],
+              "checks": [],
+              "violations": [],
+              "summary": "There is no earlier version to compare with.",
+              "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
+            },
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.531Z"
+          },
+          {
+            "id": "chk_01mag439d8ggymjjnffegt957k",
+            "schemaId": "sch_01mag439d79bgwbe1t2pbxgabt",
+            "version": 1,
+            "policy": "BACKWARD",
+            "status": "compatible",
+            "compatible": true,
+            "against": [],
+            "report": {
+              "policy": "BACKWARD",
+              "status": "compatible",
+              "compatible": true,
+              "changes": [],
+              "checks": [],
+              "violations": [],
+              "summary": "There is no earlier version to compare with.",
+              "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
+            },
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.536Z"
+          },
+          {
+            "id": "chk_01mag439dbmvqvtwt924hc8afz",
+            "schemaId": "sch_01mag439datyttm306kyx3jq9z",
+            "version": 1,
+            "policy": "BACKWARD",
+            "status": "compatible",
+            "compatible": true,
+            "against": [],
+            "report": {
+              "policy": "BACKWARD",
+              "status": "compatible",
+              "compatible": true,
+              "changes": [],
+              "checks": [],
+              "violations": [],
+              "summary": "There is no earlier version to compare with.",
+              "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
+            },
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.539Z"
+          },
+          {
+            "id": "chk_01mag439den33ajqbq9na2azyy",
+            "schemaId": "sch_01mag439dddm7139tg33nve058",
+            "version": 1,
+            "policy": "BACKWARD",
+            "status": "compatible",
+            "compatible": true,
+            "against": [],
+            "report": {
+              "policy": "BACKWARD",
+              "status": "compatible",
+              "compatible": true,
+              "changes": [],
+              "checks": [],
+              "violations": [],
+              "summary": "There is no earlier version to compare with.",
+              "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
+            },
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.542Z"
+          },
+          {
+            "id": "chk_01mag439dj1ty5vjgsfkbvyegw",
+            "schemaId": "sch_01mag439dhwvsrshraqw5dmxk9",
+            "version": 1,
+            "policy": "BACKWARD",
+            "status": "compatible",
+            "compatible": true,
+            "against": [],
+            "report": {
+              "policy": "BACKWARD",
+              "status": "compatible",
+              "compatible": true,
+              "changes": [],
+              "checks": [],
+              "violations": [],
+              "summary": "There is no earlier version to compare with.",
+              "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
+            },
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.546Z"
+          },
+          {
+            "id": "chk_01mag439dngcg8t958n60xf3pa",
+            "schemaId": "sch_01mag439dmfydepjbnsjby36gt",
+            "version": 1,
+            "policy": "BACKWARD",
+            "status": "compatible",
+            "compatible": true,
+            "against": [],
+            "report": {
+              "policy": "BACKWARD",
+              "status": "compatible",
+              "compatible": true,
+              "changes": [],
+              "checks": [],
+              "violations": [],
+              "summary": "There is no earlier version to compare with.",
+              "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
+            },
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.549Z"
+          },
+          {
+            "id": "chk_01mag439dssrf00sx3c1tsyche",
+            "schemaId": "sch_01mag439dq6fvgpwbe28gj49tm",
+            "version": 1,
+            "policy": "BACKWARD",
+            "status": "compatible",
+            "compatible": true,
+            "against": [],
+            "report": {
+              "policy": "BACKWARD",
+              "status": "compatible",
+              "compatible": true,
+              "changes": [],
+              "checks": [],
+              "violations": [],
+              "summary": "There is no earlier version to compare with.",
+              "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
+            },
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.553Z"
+          },
+          {
+            "id": "chk_01mag439dxbwmf0f1b5ab2a08s",
+            "schemaId": "sch_01mag439dv59g96knks6ndevjc",
+            "version": 1,
+            "policy": "BACKWARD",
+            "status": "compatible",
+            "compatible": true,
+            "against": [],
+            "report": {
+              "policy": "BACKWARD",
+              "status": "compatible",
+              "compatible": true,
+              "changes": [],
+              "checks": [],
+              "violations": [],
+              "summary": "There is no earlier version to compare with.",
+              "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
+            },
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.557Z"
+          },
+          {
+            "id": "chk_01mag439e5q7fypgpfx60991yh",
+            "schemaId": "sch_01mag439e2mh3jhkkyjt7h5ktc",
+            "version": 1,
+            "policy": "BACKWARD",
+            "status": "compatible",
+            "compatible": true,
+            "against": [],
+            "report": {
+              "policy": "BACKWARD",
+              "status": "compatible",
+              "compatible": true,
+              "changes": [],
+              "checks": [],
+              "violations": [],
+              "summary": "There is no earlier version to compare with.",
+              "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
+            },
+            "createdBy": "local",
+            "createdAt": "2026-12-23T00:16:26.565Z"
+          }
+        ],
+        "approvals": [],
+        "services": [],
+        "environments": [
+          {
+            "id": "env_01mag4395bhkfxek5s7pxpw4y8",
+            "name": "development",
+            "kind": "development",
+            "createdAt": "2026-12-23T00:16:26.280Z"
+          },
+          {
+            "id": "env_01mag4395bhkfxek5s7pxpw4y9",
+            "name": "staging",
+            "kind": "staging",
+            "createdAt": "2026-12-23T00:16:26.280Z"
+          },
+          {
+            "id": "env_01mag4395bhkfxek5s7pxpw4ya",
+            "name": "production",
+            "kind": "production",
+            "createdAt": "2026-12-23T00:16:26.280Z"
+          }
+        ],
+        "declarations": [],
+        "observations": [],
+        "policies": [],
+        "audit": [
+          {
+            "id": "aud_01mag439crbww8hmkdh7b19dmj",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "schema.registered",
+            "targetType": "schema",
+            "targetId": "sch_01mag439cqewy5qfe62e8qy9jr",
+            "targetName": "commerce/order.cancelled",
+            "details": {
+              "format": "json-schema",
+              "owner": "commerce"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.520Z"
+          },
+          {
+            "id": "aud_01mag439cw3kd517s84zw5w55h",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "version.published",
+            "targetType": "schema",
+            "targetId": "sch_01mag439cqewy5qfe62e8qy9jr",
+            "targetName": "commerce/order.cancelled",
+            "details": {
+              "version": 1,
+              "compatibility": "compatible"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.524Z"
+          },
+          {
+            "id": "aud_01mag439d01qkdh2eyw783frkr",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "schema.registered",
+            "targetType": "schema",
+            "targetId": "sch_01mag439d01qkdh2eyw783frkp",
+            "targetName": "commerce/order.created",
+            "details": {
+              "format": "json-schema",
+              "owner": "commerce"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.528Z"
+          },
+          {
+            "id": "aud_01mag439d3qe9n50exr6m5c48b",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "version.published",
+            "targetType": "schema",
+            "targetId": "sch_01mag439d01qkdh2eyw783frkp",
+            "targetName": "commerce/order.created",
+            "details": {
+              "version": 1,
+              "compatibility": "compatible"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.531Z"
+          },
+          {
+            "id": "aud_01mag439d79bgwbe1t2pbxgabx",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "schema.registered",
+            "targetType": "schema",
+            "targetId": "sch_01mag439d79bgwbe1t2pbxgabt",
+            "targetName": "payments/payment.captured",
+            "details": {
+              "format": "avro",
+              "owner": "payments"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.535Z"
+          },
+          {
+            "id": "aud_01mag439d8ggymjjnffegt957m",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "version.published",
+            "targetType": "schema",
+            "targetId": "sch_01mag439d79bgwbe1t2pbxgabt",
+            "targetName": "payments/payment.captured",
+            "details": {
+              "version": 1,
+              "compatibility": "compatible"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.536Z"
+          },
+          {
+            "id": "aud_01mag439dbmvqvtwt924hc8afx",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "schema.registered",
+            "targetType": "schema",
+            "targetId": "sch_01mag439datyttm306kyx3jq9z",
+            "targetName": "payments/payment.failed",
+            "details": {
+              "format": "avro",
+              "owner": "payments"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.539Z"
+          },
+          {
+            "id": "aud_01mag439dbmvqvtwt924hc8ag0",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "version.published",
+            "targetType": "schema",
+            "targetId": "sch_01mag439datyttm306kyx3jq9z",
+            "targetName": "payments/payment.failed",
+            "details": {
+              "version": 1,
+              "compatibility": "compatible"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.539Z"
+          },
+          {
+            "id": "aud_01mag439dddm7139tg33nve05a",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "schema.registered",
+            "targetType": "schema",
+            "targetId": "sch_01mag439dddm7139tg33nve058",
+            "targetName": "payments/refund.issued",
+            "details": {
+              "format": "avro",
+              "owner": "payments"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.541Z"
+          },
+          {
+            "id": "aud_01mag439den33ajqbq9na2azyz",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "version.published",
+            "targetType": "schema",
+            "targetId": "sch_01mag439dddm7139tg33nve058",
+            "targetName": "payments/refund.issued",
+            "details": {
+              "version": 1,
+              "compatibility": "compatible"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.542Z"
+          },
+          {
+            "id": "aud_01mag439dhwvsrshraqw5dmxkc",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "schema.registered",
+            "targetType": "schema",
+            "targetId": "sch_01mag439dhwvsrshraqw5dmxk9",
+            "targetName": "inventory/stock.depleted",
+            "details": {
+              "format": "protobuf",
+              "owner": "fulfilment"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.545Z"
+          },
+          {
+            "id": "aud_01mag439dj1ty5vjgsfkbvyegx",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "version.published",
+            "targetType": "schema",
+            "targetId": "sch_01mag439dhwvsrshraqw5dmxk9",
+            "targetName": "inventory/stock.depleted",
+            "details": {
+              "version": 1,
+              "compatibility": "compatible"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.546Z"
+          },
+          {
+            "id": "aud_01mag439dmfydepjbnsjby36gw",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "schema.registered",
+            "targetType": "schema",
+            "targetId": "sch_01mag439dmfydepjbnsjby36gt",
+            "targetName": "inventory/stock.reserved",
+            "details": {
+              "format": "protobuf",
+              "owner": "fulfilment"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.548Z"
+          },
+          {
+            "id": "aud_01mag439dngcg8t958n60xf3pb",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "version.published",
+            "targetType": "schema",
+            "targetId": "sch_01mag439dmfydepjbnsjby36gt",
+            "targetName": "inventory/stock.reserved",
+            "details": {
+              "version": 1,
+              "compatibility": "compatible"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.549Z"
+          },
+          {
+            "id": "aud_01mag439dq6fvgpwbe28gj49tq",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "schema.registered",
+            "targetType": "schema",
+            "targetId": "sch_01mag439dq6fvgpwbe28gj49tm",
+            "targetName": "logistics/shipment.delivered",
+            "details": {
+              "format": "json-schema",
+              "owner": "fulfilment"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.551Z"
+          },
+          {
+            "id": "aud_01mag439dssrf00sx3c1tsychf",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "version.published",
+            "targetType": "schema",
+            "targetId": "sch_01mag439dq6fvgpwbe28gj49tm",
+            "targetName": "logistics/shipment.delivered",
+            "details": {
+              "version": 1,
+              "compatibility": "compatible"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.553Z"
+          },
+          {
+            "id": "aud_01mag439dv59g96knks6ndevje",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "schema.registered",
+            "targetType": "schema",
+            "targetId": "sch_01mag439dv59g96knks6ndevjc",
+            "targetName": "logistics/shipment.dispatched",
+            "details": {
+              "format": "json-schema",
+              "owner": "fulfilment"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.555Z"
+          },
+          {
+            "id": "aud_01mag439dxbwmf0f1b5ab2a08t",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "version.published",
+            "targetType": "schema",
+            "targetId": "sch_01mag439dv59g96knks6ndevjc",
+            "targetName": "logistics/shipment.dispatched",
+            "details": {
+              "version": 1,
+              "compatibility": "compatible"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.557Z"
+          },
+          {
+            "id": "aud_01mag439e3ys3w1kzbvvy8qpvw",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "schema.registered",
+            "targetType": "schema",
+            "targetId": "sch_01mag439e2mh3jhkkyjt7h5ktc",
+            "targetName": "identity/customer.registered",
+            "details": {
+              "format": "asyncapi",
+              "owner": "identity"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.563Z"
+          },
+          {
+            "id": "aud_01mag439e5q7fypgpfx60991yj",
+            "actor": {
+              "type": "user",
+              "id": "local",
+              "name": "local"
+            },
+            "action": "version.published",
+            "targetType": "schema",
+            "targetId": "sch_01mag439e2mh3jhkkyjt7h5ktc",
+            "targetName": "identity/customer.registered",
+            "details": {
+              "version": 1,
+              "compatibility": "compatible"
+            },
+            "requestId": null,
+            "createdAt": "2026-12-23T00:16:26.566Z"
+          }
+        ],
+        "apiKeys": [],
+        "memberships": []
+      },
+      "usage": [],
+      "validation": []
+    }
+  ]
+}
