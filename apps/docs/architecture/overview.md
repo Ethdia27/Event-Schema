@@ -27,7 +27,7 @@ a consumer process without running the hosted platform.
 
  storage      packages/storage-postgres implements RegistryStore; packages/registry ships
               in-memory and file stores.
- messaging    packages/integrations/{core,kafka,rabbitmq,nats,eventbridge,pubsub}
+ messaging    packages/integrations/{messaging,kafka,rabbitmq,nats,eventbridge,pubsub}
 ```
 
 Dependencies only point downwards. `core` depends on nothing. The engines depend on `core` and, where
@@ -79,20 +79,21 @@ service as a consumer only when at least one of the two exists.
 
 ## Tenancy
 
-Every tenant-owned row carries `org_id`. Isolation is enforced twice: the store only accepts an
-organisation-scoped handle, and PostgreSQL row-level security rejects rows from any other organisation
-even if a query forgets its filter. Foreign keys include `org_id`, so a row cannot point at another
-tenant's data.
+Every row carries `org_id`, except the organisations themselves. Isolation is enforced twice: the store only
+accepts an organisation-scoped handle, and PostgreSQL row-level security rejects rows from any other
+organisation even if a query forgets its filter. Foreign keys include `org_id`, so a row cannot point at another
+tenant's data. A person who belongs to two organisations has two records, which know nothing of each other.
 
 ## Extension points
 
-| To add…                  | Implement…             | Register with…                        |
-| ------------------------ | ---------------------- | ------------------------------------- |
-| A schema format          | `FormatAdapter`        | `FormatRegistry.register`             |
-| Compatibility rules      | `CompatibilityDialect` | `CompatibilityEngine.registerDialect` |
-| A governance policy type | `PolicyType`           | `GovernanceEngine.registerPolicyType` |
-| A code generator         | `CodeGenerator`        | `CodegenEngine.register`              |
-| A storage backend        | `RegistryStore`        | passed to `createRegistry`            |
-| A messaging system       | `MessageBinding`       | passed to `MessageGuard`              |
+| To add…                  | Implement…             | Register with…                           |
+| ------------------------ | ---------------------- | ---------------------------------------- |
+| A schema format          | `FormatAdapter`        | `FormatRegistry.register`                |
+| Compatibility rules      | `CompatibilityDialect` | `CompatibilityEngine.registerDialect`    |
+| A governance policy type | `PolicyType`           | `GovernanceEngine.registerPolicyType`    |
+| A language for types     | `CodegenTarget`        | `CodeGenerator.register`                 |
+| A storage backend        | `RegistryStore`        | passed to `new Registry()`               |
+| A messaging system       | your own function      | calls `MessageGuard.encode` and `handle` |
 
-No central file has to be edited for any of these.
+No central file has to be edited for any of these. [Using the engines](../guide/embedding.md#extend-it) has an
+example. New stores can run the contract suite in `tests/support/store-contract.ts`.

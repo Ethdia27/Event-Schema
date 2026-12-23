@@ -154,9 +154,7 @@
             "description": "An order will not be fulfilled. Reserved stock can be released.",
             "owner": "commerce",
             "compatibilityPolicy": "BACKWARD",
-            "tags": [
-              "core"
-            ],
+            "tags": ["core"],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
@@ -173,9 +171,7 @@
             "description": "A customer placed an order and it passed the first checks.",
             "owner": "commerce",
             "compatibilityPolicy": "BACKWARD",
-            "tags": [
-              "core"
-            ],
+            "tags": ["core"],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
@@ -192,9 +188,7 @@
             "description": "Money for an order was received.",
             "owner": "payments",
             "compatibilityPolicy": "BACKWARD",
-            "tags": [
-              "core"
-            ],
+            "tags": ["core"],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
@@ -211,9 +205,7 @@
             "description": "A payment attempt was declined or timed out.",
             "owner": "payments",
             "compatibilityPolicy": "BACKWARD",
-            "tags": [
-              "core"
-            ],
+            "tags": ["core"],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
@@ -230,9 +222,7 @@
             "description": "Money was returned to a customer.",
             "owner": "payments",
             "compatibilityPolicy": "BACKWARD",
-            "tags": [
-              "core"
-            ],
+            "tags": ["core"],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
@@ -317,9 +307,7 @@
             "description": "Someone created a customer account.",
             "owner": "identity",
             "compatibilityPolicy": "BACKWARD",
-            "tags": [
-              "pii"
-            ],
+            "tags": ["pii"],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,

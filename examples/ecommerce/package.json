@@ -2,7 +2,7 @@
   "name": "@eventschema/example-ecommerce",
   "version": "0.1.0",
   "private": true,
-  "description": "The events of a web shop in five formats, and a script that fills a registry with them",
+  "description": "The events of a web shop in four formats, and a script that fills a registry with them",
   "license": "MIT",
   "type": "module",
   "scripts": {

@@ -8,5 +8,7 @@ coverage/
 .DS_Store
 .eventschema/cache/
 apps/docs/.vitepress/cache/
+apps/docs/.vitepress/dist/
+apps/docs/.examples/
 *.log
 packages/codegen/test/.generated/
