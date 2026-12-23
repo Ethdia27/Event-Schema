@@ -4,7 +4,7 @@
 #
 # docker-compose.yml shows how to run it with PostgreSQL and Redis.
 
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /src
 ENV CI=true
 RUN npm install --global pnpm@10.28.0
@@ -16,7 +16,7 @@ RUN pnpm install --offline --frozen-lockfile \
   && pnpm build \
   && pnpm deploy --legacy --prod --filter @eventschema/api /out
 
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8080 \
