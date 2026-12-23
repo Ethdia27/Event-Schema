@@ -22,10 +22,30 @@ function workspaceAliases(): Record<string, string> {
 export default defineConfig({
   resolve: { alias: workspaceAliases() },
   test: {
-    include: ['packages/**/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tests/**/*.test.ts'],
     exclude: ['**/node_modules/**', '**/dist/**'],
     testTimeout: 30_000,
     hookTimeout: 60_000,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'code',
+          include: ['packages/**/test/**/*.test.ts', 'apps/api/test/**/*.test.ts', 'tests/**/*.test.ts'],
+        },
+      },
+      {
+        // A browser and several servers fill a machine. Together with the compilers that the other tests
+        // start, pages take so long that tests reach their time limit, so these run afterwards.
+        extends: true,
+        test: {
+          name: 'dashboard',
+          include: ['apps/dashboard/test/**/*.test.ts'],
+          // Three keep the machine busy. More only make each test slower.
+          maxConcurrency: 3,
+          sequence: { groupOrder: 1 },
+        },
+      },
+    ],
     coverage: {
       provider: 'v8',
       include: ['packages/**/src/**', 'apps/api/src/**'],

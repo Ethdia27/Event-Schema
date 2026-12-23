@@ -119,10 +119,11 @@ describe('JSON Schema against Ajv', () => {
   });
   const refsInDefs = (s: Schema) => JSON.stringify(s.$defs).includes('$ref');
 
-  it(`agrees on ${PAIRS * 4} schema pairs`, () => {
+  // In parts, so that a slow machine does not reach the time limit of a test.
+  it.each([0, 1, 2, 3])(`agrees on ${PAIRS} schema pairs (%i)`, (part) => {
     let claims = 0;
     let witnesses = 0;
-    for (let seed = 0; seed < PAIRS * 4; seed++) {
+    for (let seed = PAIRS * part; seed < PAIRS * (part + 1); seed++) {
       const r = new Random(seed);
       const before = complete(r, schema(r, 2));
       const { $defs, ...root } = before;
@@ -154,7 +155,7 @@ describe('JSON Schema against Ajv', () => {
       if (claimsReadable(verdict.forward)) claims++;
     }
     // Guards against a test that passes because nothing is ever claimed or generated.
-    expect(claims).toBeGreaterThan(PAIRS / 2);
-    expect(witnesses).toBeGreaterThan(PAIRS * 10);
+    expect(claims).toBeGreaterThan(PAIRS / 8);
+    expect(witnesses).toBeGreaterThan(PAIRS * 2.5);
   });
 });
