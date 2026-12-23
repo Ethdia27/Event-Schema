@@ -86,7 +86,7 @@ const withDashboard = (run: (api: Api, open: Open) => Promise<void>) => async ()
   }
 };
 
-describe.concurrent('dashboard', { timeout: 30_000 }, () => {
+describe.concurrent('dashboard', () => {
   const write = async (page: Page, source: string): Promise<void> => {
     await page.locator('.cm-content').click();
     await page.keyboard.press('ControlOrMeta+a');

@@ -23,7 +23,8 @@ export default defineConfig({
   resolve: { alias: workspaceAliases() },
   test: {
     exclude: ['**/node_modules/**', '**/dist/**'],
-    testTimeout: 30_000,
+    // Only there to end a test that hangs. Shared machines of a CI service can be several times slower.
+    testTimeout: process.env.CI ? 90_000 : 30_000,
     hookTimeout: 60_000,
     projects: [
       {
