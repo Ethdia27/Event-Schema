@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24]
+        node: [22, 24, 26]
     steps:
       - uses: actions/checkout@v7
       - run: npm install --global "pnpm@$PNPM_VERSION"
@@ -63,11 +63,7 @@ jobs:
       - run: python3 -m pip install "pydantic>=2,<3"
       - name: Download Jackson
         run: |
-          mkdir -p "$RUNNER_TEMP/jackson"
-          for name in annotations core databind; do
-            curl --fail --silent --show-error --location --output "$RUNNER_TEMP/jackson/$name.jar" \
-              "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-$name/2.18.2/jackson-$name-2.18.2.jar"
-          done
+          scripts/download-jackson.sh "$RUNNER_TEMP/jackson"
           echo "JACKSON_JARS=$RUNNER_TEMP/jackson" >> "$GITHUB_ENV"
       - run: pnpm install --frozen-lockfile
       # Some tests start the built server and command-line tool.
