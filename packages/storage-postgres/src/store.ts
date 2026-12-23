@@ -1,10 +1,4 @@
-import {
-  type ApiKeyRecord,
-  createId,
-  EventSchemaError,
-  type Organisation,
-  type User,
-} from '@eventschema/core';
+import { type ApiKeyRecord, createId, EventSchemaError, type Organisation } from '@eventschema/core';
 import {
   type Collection,
   hourOf,
@@ -60,6 +54,7 @@ const TABLES = {
   policies: t.governancePolicies,
   audit: t.auditLog,
   apiKeys: t.apiKeys,
+  users: t.users,
   memberships: t.memberships,
 } as const satisfies Record<TableName, PgTable>;
 
@@ -122,16 +117,6 @@ export class PostgresStore implements RegistryStore {
       }),
     listOrganisations: () =>
       this.#system((tx) => tx.select().from(t.organisations).orderBy(asc(t.organisations.id))),
-    findOrCreateUser: (user: User) =>
-      this.#system(async (tx) => {
-        const email = user.email.toLowerCase();
-        await tx
-          .insert(t.users)
-          .values({ ...user, email })
-          .onConflictDoNothing({ target: t.users.email });
-        const [row] = await tx.select().from(t.users).where(eq(t.users.email, email));
-        return row!;
-      }),
     findApiKey: (hash) =>
       this.#db.transaction(async (tx) => {
         await tx.execute(sql`SELECT set_config('app.key_hash', ${hash}, true)`);
@@ -527,15 +512,6 @@ function createSession(tx: Transaction, organisationId: string): StoreSession {
         await tx.delete(table).where(and(eq(table.orgId, organisationId), eq(table.schemaId, id)));
       }
       await tx.delete(schemas).where(and(eq(schemas.orgId, organisationId), eq(schemas.id, id)));
-    },
-    async users(ids) {
-      return ids.length === 0
-        ? []
-        : tx
-            .select()
-            .from(t.users)
-            .where(inArray(t.users.id, [...ids]))
-            .orderBy(asc(t.users.id));
     },
     async insertApiKey(record: ApiKeyRecord, hash: string) {
       const [row] = await tx

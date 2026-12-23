@@ -336,6 +336,7 @@ export class ServiceUseCases extends UseCases {
         owner: schema?.owner ?? null,
         tags: schema?.tags ?? [],
         metadata: schema?.metadata ?? {},
+        compatibilityPolicy: schema?.compatibilityPolicy ?? null,
       },
       dependency,
     });

@@ -54,9 +54,10 @@ describe('database rules', () => {
        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname = 'public' AND c.relkind = 'r' ORDER BY 1`,
     );
-    // Users belong to no organisation. Any other table added without protection fails here.
-    expect(tables.filter((x) => !x.protected).map((x) => x.name)).toEqual(['users']);
-    for (const { name } of tables.filter((x) => x.protected)) {
+    // A table added without protection fails here.
+    expect(tables.filter((x) => !x.protected)).toEqual([]);
+    expect(tables.length).toBeGreaterThan(15);
+    for (const { name } of tables) {
       expect(await inTransaction(null, `SELECT * FROM "${name}"`), String(name)).toEqual([]);
       const own = await inTransaction(r.organisationId, `SELECT * FROM "${name}"`);
       const foreign = await inTransaction(rival.organisationId, `SELECT * FROM "${name}"`);
@@ -168,16 +169,30 @@ describe.runIf(SERVER)('PostgreSQL server', () => {
     await drop();
   });
 
-  it('upgrades a database that holds approvals from an earlier release', async () => {
+  /** A database as it was after the first migrations, and a connection as its owner. */
+  const databaseAfter = async (migrations: number) => {
     const { connectionString, drop } = await createServerDatabase(SERVER!);
     const earlier = await mkdtemp(join(tmpdir(), 'migrations-'));
     await cp(MIGRATIONS, earlier, { recursive: true });
     const journal = JSON.parse(await readFile(join(earlier, 'meta/_journal.json'), 'utf8'));
-    journal.entries = journal.entries.slice(0, 2);
+    journal.entries = journal.entries.slice(0, migrations);
     await writeFile(join(earlier, 'meta/_journal.json'), JSON.stringify(journal));
     const client = new pg.Client({ connectionString });
     await client.connect();
     await migrate(drizzle(client), { migrationsFolder: earlier });
+    await rm(earlier, { recursive: true });
+    return {
+      connectionString,
+      client,
+      close: async () => {
+        await client.end();
+        await drop();
+      },
+    };
+  };
+
+  it('upgrades a database that holds approvals from an earlier release', async () => {
+    const { connectionString, client, close } = await databaseAfter(2);
     await client.query(`
       SELECT set_config('app.org_id', 'org_1', false);
       INSERT INTO organisations (id, slug, name, settings, created_at) VALUES ('org_1', 'acme', 'Acme', '{}', now());
@@ -196,9 +211,46 @@ describe.runIf(SERVER)('PostgreSQL server', () => {
     expect((await client.query('SELECT requester_id FROM approvals')).rows).toEqual([
       { requester_id: 'key_1' },
     ]);
-    await client.end();
-    await rm(earlier, { recursive: true });
-    await drop();
+    await close();
+  });
+
+  it('gives organisations that shared a person records of their own', async () => {
+    const { connectionString, client, close } = await databaseAfter(3);
+    await client.query(`
+      INSERT INTO users (id, email, name, created_at) VALUES
+        ('usr_1', 'ada@example.com', 'Ada (leaves in May)', '2026-01-01'), ('usr_2', 'gone@example.com', 'Gone', '2026-01-01');`);
+    for (const [org, since] of [
+      ['org_1', '2026-01-01T00:00:00.000Z'],
+      ['org_2', '2026-02-01T00:00:00.000Z'],
+    ])
+      await client.query(`
+        SELECT set_config('app.org_id', '${org}', false);
+        INSERT INTO organisations (id, slug, name, settings, created_at) VALUES ('${org}', '${org}', '', '{}', now());
+        INSERT INTO memberships (org_id, id, user_id, role, created_at) VALUES ('${org}', 'mem_${org}', 'usr_1', 'viewer', '${since}');
+        INSERT INTO api_keys (org_id, id, hash, name, prefix, role, user_id, created_by, created_at)
+          VALUES ('${org}', 'key_${org}', '${org}', 'k', 'es', 'viewer', 'usr_1', 'x', '${since}');
+        SELECT set_config('app.org_id', '', false);`);
+    await migratePostgres({ connectionString });
+
+    const store = connectPostgres({ connectionString });
+    const people = (org: string) =>
+      store.transaction(org, async (session) => ({
+        users: await session.users.list(),
+        owners: [(await session.memberships.list())[0]!.userId, (await session.apiKeys.list())[0]!.userId],
+      }));
+    const first = await people('org_1');
+    const second = await people('org_2');
+    expect(first.users).toMatchObject([{ id: 'usr_1', name: 'Ada (leaves in May)' }]);
+    expect(first.owners).toEqual(['usr_1', 'usr_1']);
+    expect(second.users).toMatchObject([
+      { email: 'ada@example.com', name: 'ada@example.com', createdAt: '2026-02-01T00:00:00.000Z' },
+    ]);
+    const { id } = second.users[0]!;
+    expect(id).toMatch(/^usr_[0-9a-f]{26}$/);
+    expect(second.owners).toEqual([id, id]);
+    await store.close();
+    expect((await client.query('SELECT * FROM users')).rows).toEqual([]);
+    await close();
   });
 
   it('registers one event from many connections exactly once', async () => {

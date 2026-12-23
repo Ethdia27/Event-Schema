@@ -6,7 +6,6 @@ import {
   type Organisation,
   type SchemaRecord,
   type UsageBucket,
-  type User,
   type ValidationBucket,
 } from '@eventschema/core';
 import {
@@ -35,7 +34,6 @@ interface Tenant {
 
 export interface MemorySnapshot {
   version: 1;
-  users: User[];
   keyHashes: Array<[hash: string, organisationId: string, keyId: string]>;
   tenants: Array<{
     organisation: Organisation;
@@ -60,6 +58,7 @@ const TABLES: TableName[] = [
   'policies',
   'audit',
   'apiKeys',
+  'users',
   'memberships',
 ];
 
@@ -84,7 +83,6 @@ export const hourOf = (at: string): string => `${new Date(at).toISOString().slic
 /** Keeps everything in memory. For tests, for local use through the CLI, and as the reference store. */
 export class MemoryStore implements RegistryStore {
   readonly #tenants = new Map<string, Tenant>();
-  readonly #users = new Map<string, User>();
   readonly #keys = new Map<string, { organisationId: string; keyId: string }>();
   #queue: Promise<unknown> = Promise.resolve();
 
@@ -143,14 +141,6 @@ export class MemoryStore implements RegistryStore {
       return found ? structuredClone(found.organisation) : null;
     },
     listOrganisations: async () => [...this.#tenants.values()].map((t) => structuredClone(t.organisation)),
-    findOrCreateUser: async (user) => {
-      const email = user.email.toLowerCase();
-      const existing = [...this.#users.values()].find((u) => u.email === email);
-      if (existing) return { ...existing };
-      this.#users.set(user.id, { ...user, email });
-      await this.afterCommit();
-      return { ...user, email };
-    },
     findApiKey: async (hash) => {
       const entry = this.#keys.get(hash);
       const key = entry && this.#tenants.get(entry.organisationId)?.tables.apiKeys.get(entry.keyId);
@@ -166,7 +156,6 @@ export class MemoryStore implements RegistryStore {
   snapshot(): MemorySnapshot {
     return structuredClone({
       version: 1 as const,
-      users: [...this.#users.values()],
       keyHashes: [...this.#keys].map(([hash, k]): [string, string, string] => [
         hash,
         k.organisationId,
@@ -189,9 +178,7 @@ export class MemoryStore implements RegistryStore {
       );
     }
     this.#tenants.clear();
-    this.#users.clear();
     this.#keys.clear();
-    for (const user of snapshot.users) this.#users.set(user.id, user);
     for (const [hash, organisationId, keyId] of snapshot.keyHashes)
       this.#keys.set(hash, { organisationId, keyId });
     for (const tenant of snapshot.tenants) {
@@ -369,7 +356,6 @@ export class MemoryStore implements RegistryStore {
         setIn(this.#keys, hash, { organisationId: tenant.organisation.id, keyId: key.id });
         return collections.apiKeys.insert(key);
       },
-      users: async (ids) => ids.flatMap((id) => (this.#users.has(id) ? [{ ...this.#users.get(id)! }] : [])),
     };
   }
 }

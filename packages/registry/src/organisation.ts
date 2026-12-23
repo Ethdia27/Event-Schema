@@ -171,7 +171,7 @@ export class OrganisationUseCases extends UseCases {
     this.require('read');
     return this.transaction(async (session) => {
       const memberships = await session.memberships.list();
-      const users = new Map((await session.users(memberships.map((m) => m.userId))).map((u) => [u.id, u]));
+      const users = new Map((await session.users.list()).map((user) => [user.id, user]));
       return memberships.flatMap((m) =>
         users.has(m.userId) ? [{ ...users.get(m.userId)!, role: m.role }] : [],
       );
@@ -182,13 +182,15 @@ export class OrganisationUseCases extends UseCases {
     this.require('member:write');
     if (!/^[^\s@]+@[^\s@]+$/.test(input.email))
       throw new EventSchemaError('INVALID_INPUT', 'The email address is not valid');
-    const user = await this.engines.store.system.findOrCreateUser({
-      id: createId('usr'),
-      email: input.email,
-      name: input.name ?? input.email,
-      createdAt: this.now(),
-    });
     return this.transaction(async (session) => {
+      let user = await session.users.insertIfAbsent({
+        id: createId('usr'),
+        email: input.email.toLowerCase(),
+        name: input.name ?? input.email,
+        createdAt: this.now(),
+      });
+      if (input.name !== undefined && input.name !== user.name)
+        user = (await session.users.update(user.id, { name: input.name }))!;
       const stored = await session.memberships.insertIfAbsent({
         id: createId('mem'),
         userId: user.id,
@@ -216,7 +218,7 @@ export class OrganisationUseCases extends UseCases {
       for (const key of await session.apiKeys.list({ where: { userId } })) {
         if (!key.revokedAt) await session.apiKeys.update(key.id, { revokedAt: this.now() });
       }
-      const [user] = await session.users([userId]);
+      const user = await session.users.get(userId);
       await this.audit(session, 'member.removed', { type: 'user', id: userId, name: user?.name ?? userId });
     });
   }

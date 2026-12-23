@@ -1,11 +1,10 @@
 {
   "version": 1,
-  "users": [],
   "keyHashes": [],
   "tenants": [
     {
       "organisation": {
-        "id": "org_01mag4395814ebz6ry76thpy4k",
+        "id": "org_01mag4v7r9wnjtzwvqme8mkpkq",
         "slug": "local",
         "name": "Local registry",
         "settings": {
@@ -16,224 +15,234 @@
           "staleAfterHours": 168,
           "failingErrorRate": 0.05
         },
-        "createdAt": "2026-12-23T00:16:26.280Z"
+        "createdAt": "2026-12-23T00:29:31.273Z"
       },
       "tables": {
         "projects": [
           {
-            "id": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "id": "prj_01mag4v7rch9jaj7jb6jgztmvy",
             "slug": "default",
             "name": "Default",
             "description": "",
-            "createdAt": "2026-12-23T00:16:26.280Z"
+            "createdAt": "2026-12-23T00:29:31.273Z"
           }
         ],
         "namespaces": [
           {
-            "id": "ns_01mag4395bhkfxek5s7pxpw4y7",
-            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "id": "ns_01mag4v7rch9jaj7jb6jgztmvz",
+            "projectId": "prj_01mag4v7rch9jaj7jb6jgztmvy",
             "name": "default",
             "description": "",
             "owner": null,
             "compatibilityPolicy": null,
-            "createdAt": "2026-12-23T00:16:26.280Z"
+            "createdAt": "2026-12-23T00:29:31.273Z"
           },
           {
-            "id": "ns_01mag439crbww8hmkdh7b19dmg",
-            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "id": "ns_01mag4v7zvn638hk6rfkfee4q9",
+            "projectId": "prj_01mag4v7rch9jaj7jb6jgztmvy",
             "name": "commerce",
             "description": "",
             "owner": null,
             "compatibilityPolicy": null,
-            "createdAt": "2026-12-23T00:16:26.520Z"
+            "createdAt": "2026-12-23T00:29:31.515Z"
           },
           {
-            "id": "ns_01mag439d79bgwbe1t2pbxgabv",
-            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "id": "ns_01mag4v80ds47z5tcdpct9bgsy",
+            "projectId": "prj_01mag4v7rch9jaj7jb6jgztmvy",
             "name": "payments",
             "description": "",
             "owner": null,
             "compatibilityPolicy": null,
-            "createdAt": "2026-12-23T00:16:26.535Z"
+            "createdAt": "2026-12-23T00:29:31.533Z"
           },
           {
-            "id": "ns_01mag439dhwvsrshraqw5dmxka",
-            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "id": "ns_01mag4v80py9v319bsex0w5c7n",
+            "projectId": "prj_01mag4v7rch9jaj7jb6jgztmvy",
             "name": "inventory",
             "description": "",
             "owner": null,
             "compatibilityPolicy": null,
-            "createdAt": "2026-12-23T00:16:26.545Z"
+            "createdAt": "2026-12-23T00:29:31.542Z"
           },
           {
-            "id": "ns_01mag439dq6fvgpwbe28gj49tn",
-            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "id": "ns_01mag4v80yqf599jxdr7x22516",
+            "projectId": "prj_01mag4v7rch9jaj7jb6jgztmvy",
             "name": "logistics",
             "description": "",
             "owner": null,
             "compatibilityPolicy": null,
-            "createdAt": "2026-12-23T00:16:26.551Z"
+            "createdAt": "2026-12-23T00:29:31.550Z"
           },
           {
-            "id": "ns_01mag439e3ys3w1kzbvvy8qpvt",
-            "projectId": "prj_01mag4395bhkfxek5s7pxpw4y6",
+            "id": "ns_01mag4v8191b76an2nvnqbx0k1",
+            "projectId": "prj_01mag4v7rch9jaj7jb6jgztmvy",
             "name": "identity",
             "description": "",
             "owner": null,
             "compatibilityPolicy": null,
-            "createdAt": "2026-12-23T00:16:26.563Z"
+            "createdAt": "2026-12-23T00:29:31.561Z"
           }
         ],
         "events": [
           {
-            "id": "evt_01mag439crbww8hmkdh7b19dmh",
+            "id": "evt_01mag4v7zwrewr8mapcesvy0my",
             "namespace": "commerce",
             "name": "order.cancelled",
-            "createdAt": "2026-12-23T00:16:26.520Z"
+            "createdAt": "2026-12-23T00:29:31.515Z"
           },
           {
-            "id": "evt_01mag439d01qkdh2eyw783frkq",
+            "id": "evt_01mag4v806wnm963mv2rjkds7v",
             "namespace": "commerce",
             "name": "order.created",
-            "createdAt": "2026-12-23T00:16:26.528Z"
+            "createdAt": "2026-12-23T00:29:31.526Z"
           },
           {
-            "id": "evt_01mag439d79bgwbe1t2pbxgabw",
+            "id": "evt_01mag4v80ds47z5tcdpct9bgsz",
             "namespace": "payments",
             "name": "payment.captured",
-            "createdAt": "2026-12-23T00:16:26.535Z"
+            "createdAt": "2026-12-23T00:29:31.533Z"
           },
           {
-            "id": "evt_01mag439datyttm306kyx3jqa0",
+            "id": "evt_01mag4v80ga5bnmeha5ak207gf",
             "namespace": "payments",
             "name": "payment.failed",
-            "createdAt": "2026-12-23T00:16:26.538Z"
+            "createdAt": "2026-12-23T00:29:31.536Z"
           },
           {
-            "id": "evt_01mag439dddm7139tg33nve059",
+            "id": "evt_01mag4v80jbgga21vztp1x1ggj",
             "namespace": "payments",
             "name": "refund.issued",
-            "createdAt": "2026-12-23T00:16:26.541Z"
+            "createdAt": "2026-12-23T00:29:31.538Z"
           },
           {
-            "id": "evt_01mag439dhwvsrshraqw5dmxkb",
+            "id": "evt_01mag4v80py9v319bsex0w5c7p",
             "namespace": "inventory",
             "name": "stock.depleted",
-            "createdAt": "2026-12-23T00:16:26.545Z"
+            "createdAt": "2026-12-23T00:29:31.542Z"
           },
           {
-            "id": "evt_01mag439dmfydepjbnsjby36gv",
+            "id": "evt_01mag4v80w4js875jsfbkvh1vn",
             "namespace": "inventory",
             "name": "stock.reserved",
-            "createdAt": "2026-12-23T00:16:26.548Z"
+            "createdAt": "2026-12-23T00:29:31.548Z"
           },
           {
-            "id": "evt_01mag439dq6fvgpwbe28gj49tp",
+            "id": "evt_01mag4v80yqf599jxdr7x22517",
             "namespace": "logistics",
             "name": "shipment.delivered",
-            "createdAt": "2026-12-23T00:16:26.551Z"
+            "createdAt": "2026-12-23T00:29:31.550Z"
           },
           {
-            "id": "evt_01mag439dv59g96knks6ndevjd",
+            "id": "evt_01mag4v812v237kdrfn2vfb2av",
             "namespace": "logistics",
             "name": "shipment.dispatched",
-            "createdAt": "2026-12-23T00:16:26.555Z"
+            "createdAt": "2026-12-23T00:29:31.554Z"
           },
           {
-            "id": "evt_01mag439e3ys3w1kzbvvy8qpvv",
+            "id": "evt_01mag4v8191b76an2nvnqbx0k2",
             "namespace": "identity",
             "name": "customer.registered",
-            "createdAt": "2026-12-23T00:16:26.563Z"
+            "createdAt": "2026-12-23T00:29:31.561Z"
           }
         ],
         "schemas": [
           {
-            "id": "sch_01mag439cqewy5qfe62e8qy9jr",
+            "id": "sch_01mag4v7zt8bw731q4fhsbxxdt",
             "namespace": "commerce",
             "name": "order.cancelled",
             "format": "json-schema",
             "description": "An order will not be fulfilled. Reserved stock can be released.",
             "owner": "commerce",
             "compatibilityPolicy": "BACKWARD",
-            "tags": ["core"],
+            "tags": [
+              "core"
+            ],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.519Z",
-            "updatedAt": "2026-12-23T00:16:26.523Z",
+            "createdAt": "2026-12-23T00:29:31.514Z",
+            "updatedAt": "2026-12-23T00:29:31.519Z",
             "deletedAt": null
           },
           {
-            "id": "sch_01mag439d01qkdh2eyw783frkp",
+            "id": "sch_01mag4v806wnm963mv2rjkds7t",
             "namespace": "commerce",
             "name": "order.created",
             "format": "json-schema",
             "description": "A customer placed an order and it passed the first checks.",
             "owner": "commerce",
             "compatibilityPolicy": "BACKWARD",
-            "tags": ["core"],
+            "tags": [
+              "core"
+            ],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.528Z",
-            "updatedAt": "2026-12-23T00:16:26.531Z",
+            "createdAt": "2026-12-23T00:29:31.526Z",
+            "updatedAt": "2026-12-23T00:29:31.529Z",
             "deletedAt": null
           },
           {
-            "id": "sch_01mag439d79bgwbe1t2pbxgabt",
+            "id": "sch_01mag4v80ds47z5tcdpct9bgsx",
             "namespace": "payments",
             "name": "payment.captured",
             "format": "avro",
             "description": "Money for an order was received.",
             "owner": "payments",
             "compatibilityPolicy": "BACKWARD",
-            "tags": ["core"],
+            "tags": [
+              "core"
+            ],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.535Z",
-            "updatedAt": "2026-12-23T00:16:26.536Z",
+            "createdAt": "2026-12-23T00:29:31.533Z",
+            "updatedAt": "2026-12-23T00:29:31.534Z",
             "deletedAt": null
           },
           {
-            "id": "sch_01mag439datyttm306kyx3jq9z",
+            "id": "sch_01mag4v80ga5bnmeha5ak207ge",
             "namespace": "payments",
             "name": "payment.failed",
             "format": "avro",
             "description": "A payment attempt was declined or timed out.",
             "owner": "payments",
             "compatibilityPolicy": "BACKWARD",
-            "tags": ["core"],
+            "tags": [
+              "core"
+            ],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.538Z",
-            "updatedAt": "2026-12-23T00:16:26.539Z",
+            "createdAt": "2026-12-23T00:29:31.536Z",
+            "updatedAt": "2026-12-23T00:29:31.536Z",
             "deletedAt": null
           },
           {
-            "id": "sch_01mag439dddm7139tg33nve058",
+            "id": "sch_01mag4v80jbgga21vztp1x1ggh",
             "namespace": "payments",
             "name": "refund.issued",
             "format": "avro",
             "description": "Money was returned to a customer.",
             "owner": "payments",
             "compatibilityPolicy": "BACKWARD",
-            "tags": ["core"],
+            "tags": [
+              "core"
+            ],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.541Z",
-            "updatedAt": "2026-12-23T00:16:26.542Z",
+            "createdAt": "2026-12-23T00:29:31.538Z",
+            "updatedAt": "2026-12-23T00:29:31.539Z",
             "deletedAt": null
           },
           {
-            "id": "sch_01mag439dhwvsrshraqw5dmxk9",
+            "id": "sch_01mag4v80py9v319bsex0w5c7m",
             "namespace": "inventory",
             "name": "stock.depleted",
             "format": "protobuf",
@@ -245,12 +254,12 @@
             "status": "active",
             "latestVersion": 1,
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.545Z",
-            "updatedAt": "2026-12-23T00:16:26.546Z",
+            "createdAt": "2026-12-23T00:29:31.542Z",
+            "updatedAt": "2026-12-23T00:29:31.543Z",
             "deletedAt": null
           },
           {
-            "id": "sch_01mag439dmfydepjbnsjby36gt",
+            "id": "sch_01mag4v80w4js875jsfbkvh1vm",
             "namespace": "inventory",
             "name": "stock.reserved",
             "format": "protobuf",
@@ -262,12 +271,12 @@
             "status": "active",
             "latestVersion": 1,
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.548Z",
-            "updatedAt": "2026-12-23T00:16:26.549Z",
+            "createdAt": "2026-12-23T00:29:31.548Z",
+            "updatedAt": "2026-12-23T00:29:31.548Z",
             "deletedAt": null
           },
           {
-            "id": "sch_01mag439dq6fvgpwbe28gj49tm",
+            "id": "sch_01mag4v80yqf599jxdr7x22515",
             "namespace": "logistics",
             "name": "shipment.delivered",
             "format": "json-schema",
@@ -279,12 +288,12 @@
             "status": "active",
             "latestVersion": 1,
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.551Z",
-            "updatedAt": "2026-12-23T00:16:26.552Z",
+            "createdAt": "2026-12-23T00:29:31.550Z",
+            "updatedAt": "2026-12-23T00:29:31.551Z",
             "deletedAt": null
           },
           {
-            "id": "sch_01mag439dv59g96knks6ndevjc",
+            "id": "sch_01mag4v812v237kdrfn2vfb2at",
             "namespace": "logistics",
             "name": "shipment.dispatched",
             "format": "json-schema",
@@ -296,32 +305,34 @@
             "status": "active",
             "latestVersion": 1,
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.555Z",
-            "updatedAt": "2026-12-23T00:16:26.557Z",
+            "createdAt": "2026-12-23T00:29:31.554Z",
+            "updatedAt": "2026-12-23T00:29:31.556Z",
             "deletedAt": null
           },
           {
-            "id": "sch_01mag439e2mh3jhkkyjt7h5ktc",
+            "id": "sch_01mag4v8191b76an2nvnqbx0k0",
             "namespace": "identity",
             "name": "customer.registered",
             "format": "asyncapi",
             "description": "Someone created a customer account.",
             "owner": "identity",
             "compatibilityPolicy": "BACKWARD",
-            "tags": ["pii"],
+            "tags": [
+              "pii"
+            ],
             "metadata": {},
             "status": "active",
             "latestVersion": 1,
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.562Z",
-            "updatedAt": "2026-12-23T00:16:26.565Z",
+            "createdAt": "2026-12-23T00:29:31.561Z",
+            "updatedAt": "2026-12-23T00:29:31.564Z",
             "deletedAt": null
           }
         ],
         "versions": [
           {
-            "id": "ver_01mag439cv6dgkbs0xv9j6pj14",
-            "schemaId": "sch_01mag439cqewy5qfe62e8qy9jr",
+            "id": "ver_01mag4v7zzftra4djq3ndpd70b",
+            "schemaId": "sch_01mag4v7zt8bw731q4fhsbxxdt",
             "version": 1,
             "state": "published",
             "source": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"order.cancelled\",\n  \"description\": \"An order will not be fulfilled. Reserved stock can be released.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"order_id\": { \"type\": \"string\", \"format\": \"uuid\" },\n    \"reason\": { \"type\": \"string\", \"enum\": [\"customer_request\", \"payment_failed\", \"out_of_stock\", \"fraud\"] },\n    \"cancelled_at\": { \"type\": \"string\", \"format\": \"date-time\" }\n  },\n  \"required\": [\"order_id\", \"reason\", \"cancelled_at\"]\n}\n",
@@ -329,13 +340,13 @@
             "fingerprint": "489127aaab7a7c34ba0f833b2f6bbf52ba09e3d03b42f595468ca7fbced7dd32",
             "changelog": "",
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.523Z",
-            "publishedAt": "2026-12-23T00:16:26.523Z",
+            "createdAt": "2026-12-23T00:29:31.519Z",
+            "publishedAt": "2026-12-23T00:29:31.519Z",
             "deprecation": null
           },
           {
-            "id": "ver_01mag439d3qe9n50exr6m5c489",
-            "schemaId": "sch_01mag439d01qkdh2eyw783frkp",
+            "id": "ver_01mag4v809qzrjtw6v3b0jw2ns",
+            "schemaId": "sch_01mag4v806wnm963mv2rjkds7t",
             "version": 1,
             "state": "published",
             "source": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"order.created\",\n  \"description\": \"A customer placed an order and it passed the first checks.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"order_id\": {\n      \"type\": \"string\",\n      \"format\": \"uuid\",\n      \"description\": \"Identifies the order in every later event.\"\n    },\n    \"customer_id\": { \"type\": \"string\", \"description\": \"The customer who placed the order.\" },\n    \"placed_at\": {\n      \"type\": \"string\",\n      \"format\": \"date-time\",\n      \"description\": \"When the customer confirmed the order.\"\n    },\n    \"currency\": {\n      \"type\": \"string\",\n      \"enum\": [\"EUR\", \"GBP\", \"USD\"],\n      \"description\": \"Currency of every amount in this event.\"\n    },\n    \"total\": { \"type\": \"number\", \"minimum\": 0, \"description\": \"Amount to pay, including tax and shipping.\" },\n    \"channel\": {\n      \"type\": \"string\",\n      \"enum\": [\"web\", \"app\", \"store\"],\n      \"description\": \"Where the order was placed.\"\n    },\n    \"coupon_code\": { \"type\": [\"string\", \"null\"], \"description\": \"Coupon that was applied, if any.\" },\n    \"lines\": {\n      \"type\": \"array\",\n      \"minItems\": 1,\n      \"description\": \"What was ordered.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"sku\": { \"type\": \"string\", \"description\": \"Stock keeping unit.\" },\n          \"quantity\": { \"type\": \"integer\", \"minimum\": 1, \"description\": \"Number of units.\" },\n          \"unit_price\": { \"type\": \"number\", \"minimum\": 0, \"description\": \"Price of one unit, including tax.\" }\n        },\n        \"required\": [\"sku\", \"quantity\", \"unit_price\"]\n      }\n    }\n  },\n  \"required\": [\"order_id\", \"customer_id\", \"placed_at\", \"currency\", \"total\", \"lines\"]\n}\n",
@@ -343,13 +354,13 @@
             "fingerprint": "a6aa83bbcf85a465cdaf2f58520395d0a747beb70ba90573fc478aa37a3f15f4",
             "changelog": "",
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.531Z",
-            "publishedAt": "2026-12-23T00:16:26.531Z",
+            "createdAt": "2026-12-23T00:29:31.529Z",
+            "publishedAt": "2026-12-23T00:29:31.529Z",
             "deprecation": null
           },
           {
-            "id": "ver_01mag439d8ggymjjnffegt957j",
-            "schemaId": "sch_01mag439d79bgwbe1t2pbxgabt",
+            "id": "ver_01mag4v80er4asa5f0z7t7252v",
+            "schemaId": "sch_01mag4v80ds47z5tcdpct9bgsx",
             "version": 1,
             "state": "published",
             "source": "{\n  \"type\": \"record\",\n  \"name\": \"PaymentCaptured\",\n  \"namespace\": \"shop.payments\",\n  \"doc\": \"Money for an order was received.\",\n  \"fields\": [\n    { \"name\": \"payment_id\", \"type\": \"string\", \"doc\": \"Identifies the payment at the provider.\" },\n    { \"name\": \"order_id\", \"type\": \"string\" },\n    { \"name\": \"amount_minor\", \"type\": \"long\", \"doc\": \"Amount in the smallest unit of the currency.\" },\n    { \"name\": \"currency\", \"type\": { \"type\": \"enum\", \"name\": \"Currency\", \"symbols\": [\"EUR\", \"GBP\", \"USD\"] } },\n    { \"name\": \"method\", \"type\": \"string\", \"default\": \"card\" },\n    { \"name\": \"captured_at\", \"type\": { \"type\": \"long\", \"logicalType\": \"timestamp-millis\" } }\n  ]\n}\n",
@@ -357,13 +368,13 @@
             "fingerprint": "935c75c36ddadcdcdffdef94a2ad12af0e5c3d5afabffc8359d2ca9d21064d98",
             "changelog": "",
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.536Z",
-            "publishedAt": "2026-12-23T00:16:26.536Z",
+            "createdAt": "2026-12-23T00:29:31.534Z",
+            "publishedAt": "2026-12-23T00:29:31.534Z",
             "deprecation": null
           },
           {
-            "id": "ver_01mag439dbmvqvtwt924hc8afy",
-            "schemaId": "sch_01mag439datyttm306kyx3jq9z",
+            "id": "ver_01mag4v80ga5bnmeha5ak207gh",
+            "schemaId": "sch_01mag4v80ga5bnmeha5ak207ge",
             "version": 1,
             "state": "published",
             "source": "{\n  \"type\": \"record\",\n  \"name\": \"PaymentFailed\",\n  \"namespace\": \"shop.payments\",\n  \"doc\": \"A payment attempt was declined or timed out.\",\n  \"fields\": [\n    { \"name\": \"payment_id\", \"type\": \"string\" },\n    { \"name\": \"order_id\", \"type\": \"string\" },\n    { \"name\": \"reason\", \"type\": \"string\" },\n    { \"name\": \"is_final\", \"type\": \"boolean\", \"default\": false, \"doc\": \"True when no further attempt will be made.\" }\n  ]\n}\n",
@@ -371,13 +382,13 @@
             "fingerprint": "b28ecb0d4a3a9c16b7a0c48631441252e2a5f66c9ff7a57e2d895185246d9a33",
             "changelog": "",
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.539Z",
-            "publishedAt": "2026-12-23T00:16:26.539Z",
+            "createdAt": "2026-12-23T00:29:31.536Z",
+            "publishedAt": "2026-12-23T00:29:31.536Z",
             "deprecation": null
           },
           {
-            "id": "ver_01mag439den33ajqbq9na2azyx",
-            "schemaId": "sch_01mag439dddm7139tg33nve058",
+            "id": "ver_01mag4v80knfvw7eta22fctae3",
+            "schemaId": "sch_01mag4v80jbgga21vztp1x1ggh",
             "version": 1,
             "state": "published",
             "source": "{\n  \"type\": \"record\",\n  \"name\": \"RefundIssued\",\n  \"namespace\": \"shop.payments\",\n  \"doc\": \"Money was returned to a customer.\",\n  \"fields\": [\n    { \"name\": \"refund_id\", \"type\": \"string\" },\n    { \"name\": \"payment_id\", \"type\": \"string\" },\n    { \"name\": \"amount_minor\", \"type\": \"long\" },\n    { \"name\": \"reason\", \"type\": [\"null\", \"string\"], \"default\": null }\n  ]\n}\n",
@@ -385,13 +396,13 @@
             "fingerprint": "adccebb57496730a79e4b8baa82861e8b03a4406e14387dd71fb695d6c5ef55c",
             "changelog": "",
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.542Z",
-            "publishedAt": "2026-12-23T00:16:26.542Z",
+            "createdAt": "2026-12-23T00:29:31.539Z",
+            "publishedAt": "2026-12-23T00:29:31.539Z",
             "deprecation": null
           },
           {
-            "id": "ver_01mag439dj1ty5vjgsfkbvyegv",
-            "schemaId": "sch_01mag439dhwvsrshraqw5dmxk9",
+            "id": "ver_01mag4v80qmefjyy5bkgb2q2an",
+            "schemaId": "sch_01mag4v80py9v319bsex0w5c7m",
             "version": 1,
             "state": "published",
             "source": "syntax = \"proto3\";\n\npackage shop.inventory;\n\n// A product can no longer be ordered.\nmessage StockDepleted {\n  string sku = 1;\n  string warehouse = 2;\n  bool restock_ordered = 3;\n}\n",
@@ -401,13 +412,13 @@
             "fingerprint": "467ce1556f4c78e15de4785c9e87255deff8995ff67ff441308dcac2efc24d8d",
             "changelog": "",
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.546Z",
-            "publishedAt": "2026-12-23T00:16:26.546Z",
+            "createdAt": "2026-12-23T00:29:31.543Z",
+            "publishedAt": "2026-12-23T00:29:31.543Z",
             "deprecation": null
           },
           {
-            "id": "ver_01mag439dngcg8t958n60xf3p9",
-            "schemaId": "sch_01mag439dmfydepjbnsjby36gt",
+            "id": "ver_01mag4v80w4js875jsfbkvh1vq",
+            "schemaId": "sch_01mag4v80w4js875jsfbkvh1vm",
             "version": 1,
             "state": "published",
             "source": "syntax = \"proto3\";\n\npackage shop.inventory;\n\n// Units were set aside for an order.\nmessage StockReserved {\n  string order_id = 1;\n  repeated Reservation reservations = 2;\n  // Warehouse that holds the units.\n  string warehouse = 3;\n  int64 expires_at_ms = 4;\n\n  message Reservation {\n    string sku = 1;\n    int32 quantity = 2;\n  }\n}\n",
@@ -417,13 +428,13 @@
             "fingerprint": "c4336c848d98c7a3f565a146b0d7e0709cdd5bc5d4bd4c7552d461ea1871ed13",
             "changelog": "",
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.549Z",
-            "publishedAt": "2026-12-23T00:16:26.549Z",
+            "createdAt": "2026-12-23T00:29:31.548Z",
+            "publishedAt": "2026-12-23T00:29:31.548Z",
             "deprecation": null
           },
           {
-            "id": "ver_01mag439dssrf00sx3c1tsychd",
-            "schemaId": "sch_01mag439dq6fvgpwbe28gj49tm",
+            "id": "ver_01mag4v80zqg2h3r8jqc4ygy5y",
+            "schemaId": "sch_01mag4v80yqf599jxdr7x22515",
             "version": 1,
             "state": "published",
             "source": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"shipment.delivered\",\n  \"description\": \"The carrier confirmed the delivery.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"shipment_id\": { \"type\": \"string\" },\n    \"delivered_at\": { \"type\": \"string\", \"format\": \"date-time\" },\n    \"signed_by\": { \"type\": [\"string\", \"null\"] }\n  },\n  \"required\": [\"shipment_id\", \"delivered_at\"]\n}\n",
@@ -431,13 +442,13 @@
             "fingerprint": "793d3d9087bb71da2e5eea446245c16a7d3e545685aecf6db7f344085f40d5e9",
             "changelog": "",
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.552Z",
-            "publishedAt": "2026-12-23T00:16:26.552Z",
+            "createdAt": "2026-12-23T00:29:31.551Z",
+            "publishedAt": "2026-12-23T00:29:31.551Z",
             "deprecation": null
           },
           {
-            "id": "ver_01mag439dxbwmf0f1b5ab2a08r",
-            "schemaId": "sch_01mag439dv59g96knks6ndevjc",
+            "id": "ver_01mag4v814c3k3e5gt4q4v8wpq",
+            "schemaId": "sch_01mag4v812v237kdrfn2vfb2at",
             "version": 1,
             "state": "published",
             "source": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"shipment.dispatched\",\n  \"description\": \"A parcel left the warehouse.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"shipment_id\": { \"type\": \"string\" },\n    \"order_id\": { \"type\": \"string\", \"format\": \"uuid\" },\n    \"carrier\": { \"type\": \"string\" },\n    \"tracking_number\": { \"type\": \"string\", \"maxLength\": 40 },\n    \"expected_on\": { \"type\": \"string\", \"format\": \"date\" }\n  },\n  \"required\": [\"shipment_id\", \"order_id\", \"carrier\", \"tracking_number\"]\n}\n",
@@ -445,13 +456,13 @@
             "fingerprint": "08822893d275f81373a8968673731b823019be504846d923a122c73b9b9dd959",
             "changelog": "",
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.557Z",
-            "publishedAt": "2026-12-23T00:16:26.557Z",
+            "createdAt": "2026-12-23T00:29:31.556Z",
+            "publishedAt": "2026-12-23T00:29:31.556Z",
             "deprecation": null
           },
           {
-            "id": "ver_01mag439e5q7fypgpfx60991yg",
-            "schemaId": "sch_01mag439e2mh3jhkkyjt7h5ktc",
+            "id": "ver_01mag4v81c1zhc6kkg52j1qv1m",
+            "schemaId": "sch_01mag4v8191b76an2nvnqbx0k0",
             "version": 1,
             "state": "published",
             "source": "asyncapi: 3.0.0\ninfo:\n  title: Identity events\n  version: 1.0.0\nchannels:\n  customers:\n    address: identity.customers\n    messages:\n      customerRegistered:\n        $ref: \"#/components/messages/customerRegistered\"\noperations:\n  publishCustomers:\n    action: send\n    channel:\n      $ref: \"#/channels/customers\"\ncomponents:\n  messages:\n    customerRegistered:\n      name: customer.registered\n      summary: Someone created a customer account.\n      payload:\n        type: object\n        properties:\n          customer_id: { type: string }\n          email: { type: string, format: email }\n          country: { type: string, minLength: 2, maxLength: 2 }\n          marketing_consent: { type: boolean, default: false }\n        required: [customer_id, email]\n",
@@ -461,15 +472,15 @@
             "fingerprint": "5bea5b7be1e10b9ade109b2d53d0efcd3e879feebeb3df7e5fa6183908a7ad80",
             "changelog": "",
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.565Z",
-            "publishedAt": "2026-12-23T00:16:26.565Z",
+            "createdAt": "2026-12-23T00:29:31.564Z",
+            "publishedAt": "2026-12-23T00:29:31.564Z",
             "deprecation": null
           }
         ],
         "checks": [
           {
-            "id": "chk_01mag439cv6dgkbs0xv9j6pj15",
-            "schemaId": "sch_01mag439cqewy5qfe62e8qy9jr",
+            "id": "chk_01mag4v7zzftra4djq3ndpd70c",
+            "schemaId": "sch_01mag4v7zt8bw731q4fhsbxxdt",
             "version": 1,
             "policy": "BACKWARD",
             "status": "compatible",
@@ -486,11 +497,11 @@
               "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
             },
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.523Z"
+            "createdAt": "2026-12-23T00:29:31.519Z"
           },
           {
-            "id": "chk_01mag439d3qe9n50exr6m5c48a",
-            "schemaId": "sch_01mag439d01qkdh2eyw783frkp",
+            "id": "chk_01mag4v809qzrjtw6v3b0jw2nt",
+            "schemaId": "sch_01mag4v806wnm963mv2rjkds7t",
             "version": 1,
             "policy": "BACKWARD",
             "status": "compatible",
@@ -507,11 +518,11 @@
               "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
             },
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.531Z"
+            "createdAt": "2026-12-23T00:29:31.529Z"
           },
           {
-            "id": "chk_01mag439d8ggymjjnffegt957k",
-            "schemaId": "sch_01mag439d79bgwbe1t2pbxgabt",
+            "id": "chk_01mag4v80er4asa5f0z7t7252w",
+            "schemaId": "sch_01mag4v80ds47z5tcdpct9bgsx",
             "version": 1,
             "policy": "BACKWARD",
             "status": "compatible",
@@ -528,11 +539,11 @@
               "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
             },
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.536Z"
+            "createdAt": "2026-12-23T00:29:31.534Z"
           },
           {
-            "id": "chk_01mag439dbmvqvtwt924hc8afz",
-            "schemaId": "sch_01mag439datyttm306kyx3jq9z",
+            "id": "chk_01mag4v80ga5bnmeha5ak207gj",
+            "schemaId": "sch_01mag4v80ga5bnmeha5ak207ge",
             "version": 1,
             "policy": "BACKWARD",
             "status": "compatible",
@@ -549,11 +560,11 @@
               "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
             },
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.539Z"
+            "createdAt": "2026-12-23T00:29:31.536Z"
           },
           {
-            "id": "chk_01mag439den33ajqbq9na2azyy",
-            "schemaId": "sch_01mag439dddm7139tg33nve058",
+            "id": "chk_01mag4v80knfvw7eta22fctae4",
+            "schemaId": "sch_01mag4v80jbgga21vztp1x1ggh",
             "version": 1,
             "policy": "BACKWARD",
             "status": "compatible",
@@ -570,11 +581,11 @@
               "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
             },
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.542Z"
+            "createdAt": "2026-12-23T00:29:31.539Z"
           },
           {
-            "id": "chk_01mag439dj1ty5vjgsfkbvyegw",
-            "schemaId": "sch_01mag439dhwvsrshraqw5dmxk9",
+            "id": "chk_01mag4v80qmefjyy5bkgb2q2ap",
+            "schemaId": "sch_01mag4v80py9v319bsex0w5c7m",
             "version": 1,
             "policy": "BACKWARD",
             "status": "compatible",
@@ -591,11 +602,11 @@
               "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
             },
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.546Z"
+            "createdAt": "2026-12-23T00:29:31.543Z"
           },
           {
-            "id": "chk_01mag439dngcg8t958n60xf3pa",
-            "schemaId": "sch_01mag439dmfydepjbnsjby36gt",
+            "id": "chk_01mag4v80w4js875jsfbkvh1vr",
+            "schemaId": "sch_01mag4v80w4js875jsfbkvh1vm",
             "version": 1,
             "policy": "BACKWARD",
             "status": "compatible",
@@ -612,11 +623,11 @@
               "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
             },
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.549Z"
+            "createdAt": "2026-12-23T00:29:31.548Z"
           },
           {
-            "id": "chk_01mag439dssrf00sx3c1tsyche",
-            "schemaId": "sch_01mag439dq6fvgpwbe28gj49tm",
+            "id": "chk_01mag4v80zqg2h3r8jqc4ygy5z",
+            "schemaId": "sch_01mag4v80yqf599jxdr7x22515",
             "version": 1,
             "policy": "BACKWARD",
             "status": "compatible",
@@ -633,11 +644,11 @@
               "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
             },
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.553Z"
+            "createdAt": "2026-12-23T00:29:31.551Z"
           },
           {
-            "id": "chk_01mag439dxbwmf0f1b5ab2a08s",
-            "schemaId": "sch_01mag439dv59g96knks6ndevjc",
+            "id": "chk_01mag4v814c3k3e5gt4q4v8wpr",
+            "schemaId": "sch_01mag4v812v237kdrfn2vfb2at",
             "version": 1,
             "policy": "BACKWARD",
             "status": "compatible",
@@ -654,11 +665,11 @@
               "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
             },
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.557Z"
+            "createdAt": "2026-12-23T00:29:31.556Z"
           },
           {
-            "id": "chk_01mag439e5q7fypgpfx60991yh",
-            "schemaId": "sch_01mag439e2mh3jhkkyjt7h5ktc",
+            "id": "chk_01mag4v81c1zhc6kkg52j1qv1n",
+            "schemaId": "sch_01mag4v8191b76an2nvnqbx0k0",
             "version": 1,
             "policy": "BACKWARD",
             "status": "compatible",
@@ -675,29 +686,29 @@
               "caveat": "This result covers the structure of the data only. A compatible schema can still change the meaning of a field, its units, or when the event is emitted. Confirm behaviour with the teams that consume the event."
             },
             "createdBy": "local",
-            "createdAt": "2026-12-23T00:16:26.565Z"
+            "createdAt": "2026-12-23T00:29:31.564Z"
           }
         ],
         "approvals": [],
         "services": [],
         "environments": [
           {
-            "id": "env_01mag4395bhkfxek5s7pxpw4y8",
+            "id": "env_01mag4v7rch9jaj7jb6jgztmw0",
             "name": "development",
             "kind": "development",
-            "createdAt": "2026-12-23T00:16:26.280Z"
+            "createdAt": "2026-12-23T00:29:31.273Z"
           },
           {
-            "id": "env_01mag4395bhkfxek5s7pxpw4y9",
+            "id": "env_01mag4v7rch9jaj7jb6jgztmw1",
             "name": "staging",
             "kind": "staging",
-            "createdAt": "2026-12-23T00:16:26.280Z"
+            "createdAt": "2026-12-23T00:29:31.273Z"
           },
           {
-            "id": "env_01mag4395bhkfxek5s7pxpw4ya",
+            "id": "env_01mag4v7rch9jaj7jb6jgztmw2",
             "name": "production",
             "kind": "production",
-            "createdAt": "2026-12-23T00:16:26.280Z"
+            "createdAt": "2026-12-23T00:29:31.273Z"
           }
         ],
         "declarations": [],
@@ -705,7 +716,7 @@
         "policies": [],
         "audit": [
           {
-            "id": "aud_01mag439crbww8hmkdh7b19dmj",
+            "id": "aud_01mag4v7zwrewr8mapcesvy0mz",
             "actor": {
               "type": "user",
               "id": "local",
@@ -713,17 +724,17 @@
             },
             "action": "schema.registered",
             "targetType": "schema",
-            "targetId": "sch_01mag439cqewy5qfe62e8qy9jr",
+            "targetId": "sch_01mag4v7zt8bw731q4fhsbxxdt",
             "targetName": "commerce/order.cancelled",
             "details": {
               "format": "json-schema",
               "owner": "commerce"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.520Z"
+            "createdAt": "2026-12-23T00:29:31.516Z"
           },
           {
-            "id": "aud_01mag439cw3kd517s84zw5w55h",
+            "id": "aud_01mag4v7zzftra4djq3ndpd70d",
             "actor": {
               "type": "user",
               "id": "local",
@@ -731,17 +742,17 @@
             },
             "action": "version.published",
             "targetType": "schema",
-            "targetId": "sch_01mag439cqewy5qfe62e8qy9jr",
+            "targetId": "sch_01mag4v7zt8bw731q4fhsbxxdt",
             "targetName": "commerce/order.cancelled",
             "details": {
               "version": 1,
               "compatibility": "compatible"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.524Z"
+            "createdAt": "2026-12-23T00:29:31.519Z"
           },
           {
-            "id": "aud_01mag439d01qkdh2eyw783frkr",
+            "id": "aud_01mag4v806wnm963mv2rjkds7w",
             "actor": {
               "type": "user",
               "id": "local",
@@ -749,17 +760,17 @@
             },
             "action": "schema.registered",
             "targetType": "schema",
-            "targetId": "sch_01mag439d01qkdh2eyw783frkp",
+            "targetId": "sch_01mag4v806wnm963mv2rjkds7t",
             "targetName": "commerce/order.created",
             "details": {
               "format": "json-schema",
               "owner": "commerce"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.528Z"
+            "createdAt": "2026-12-23T00:29:31.526Z"
           },
           {
-            "id": "aud_01mag439d3qe9n50exr6m5c48b",
+            "id": "aud_01mag4v809qzrjtw6v3b0jw2nv",
             "actor": {
               "type": "user",
               "id": "local",
@@ -767,17 +778,17 @@
             },
             "action": "version.published",
             "targetType": "schema",
-            "targetId": "sch_01mag439d01qkdh2eyw783frkp",
+            "targetId": "sch_01mag4v806wnm963mv2rjkds7t",
             "targetName": "commerce/order.created",
             "details": {
               "version": 1,
               "compatibility": "compatible"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.531Z"
+            "createdAt": "2026-12-23T00:29:31.529Z"
           },
           {
-            "id": "aud_01mag439d79bgwbe1t2pbxgabx",
+            "id": "aud_01mag4v80ds47z5tcdpct9bgt0",
             "actor": {
               "type": "user",
               "id": "local",
@@ -785,17 +796,17 @@
             },
             "action": "schema.registered",
             "targetType": "schema",
-            "targetId": "sch_01mag439d79bgwbe1t2pbxgabt",
+            "targetId": "sch_01mag4v80ds47z5tcdpct9bgsx",
             "targetName": "payments/payment.captured",
             "details": {
               "format": "avro",
               "owner": "payments"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.535Z"
+            "createdAt": "2026-12-23T00:29:31.533Z"
           },
           {
-            "id": "aud_01mag439d8ggymjjnffegt957m",
+            "id": "aud_01mag4v80er4asa5f0z7t7252x",
             "actor": {
               "type": "user",
               "id": "local",
@@ -803,17 +814,17 @@
             },
             "action": "version.published",
             "targetType": "schema",
-            "targetId": "sch_01mag439d79bgwbe1t2pbxgabt",
+            "targetId": "sch_01mag4v80ds47z5tcdpct9bgsx",
             "targetName": "payments/payment.captured",
             "details": {
               "version": 1,
               "compatibility": "compatible"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.536Z"
+            "createdAt": "2026-12-23T00:29:31.534Z"
           },
           {
-            "id": "aud_01mag439dbmvqvtwt924hc8afx",
+            "id": "aud_01mag4v80ga5bnmeha5ak207gg",
             "actor": {
               "type": "user",
               "id": "local",
@@ -821,17 +832,17 @@
             },
             "action": "schema.registered",
             "targetType": "schema",
-            "targetId": "sch_01mag439datyttm306kyx3jq9z",
+            "targetId": "sch_01mag4v80ga5bnmeha5ak207ge",
             "targetName": "payments/payment.failed",
             "details": {
               "format": "avro",
               "owner": "payments"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.539Z"
+            "createdAt": "2026-12-23T00:29:31.536Z"
           },
           {
-            "id": "aud_01mag439dbmvqvtwt924hc8ag0",
+            "id": "aud_01mag4v80ga5bnmeha5ak207gk",
             "actor": {
               "type": "user",
               "id": "local",
@@ -839,17 +850,17 @@
             },
             "action": "version.published",
             "targetType": "schema",
-            "targetId": "sch_01mag439datyttm306kyx3jq9z",
+            "targetId": "sch_01mag4v80ga5bnmeha5ak207ge",
             "targetName": "payments/payment.failed",
             "details": {
               "version": 1,
               "compatibility": "compatible"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.539Z"
+            "createdAt": "2026-12-23T00:29:31.536Z"
           },
           {
-            "id": "aud_01mag439dddm7139tg33nve05a",
+            "id": "aud_01mag4v80jbgga21vztp1x1ggk",
             "actor": {
               "type": "user",
               "id": "local",
@@ -857,17 +868,17 @@
             },
             "action": "schema.registered",
             "targetType": "schema",
-            "targetId": "sch_01mag439dddm7139tg33nve058",
+            "targetId": "sch_01mag4v80jbgga21vztp1x1ggh",
             "targetName": "payments/refund.issued",
             "details": {
               "format": "avro",
               "owner": "payments"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.541Z"
+            "createdAt": "2026-12-23T00:29:31.538Z"
           },
           {
-            "id": "aud_01mag439den33ajqbq9na2azyz",
+            "id": "aud_01mag4v80knfvw7eta22fctae5",
             "actor": {
               "type": "user",
               "id": "local",
@@ -875,17 +886,17 @@
             },
             "action": "version.published",
             "targetType": "schema",
-            "targetId": "sch_01mag439dddm7139tg33nve058",
+            "targetId": "sch_01mag4v80jbgga21vztp1x1ggh",
             "targetName": "payments/refund.issued",
             "details": {
               "version": 1,
               "compatibility": "compatible"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.542Z"
+            "createdAt": "2026-12-23T00:29:31.539Z"
           },
           {
-            "id": "aud_01mag439dhwvsrshraqw5dmxkc",
+            "id": "aud_01mag4v80py9v319bsex0w5c7q",
             "actor": {
               "type": "user",
               "id": "local",
@@ -893,17 +904,17 @@
             },
             "action": "schema.registered",
             "targetType": "schema",
-            "targetId": "sch_01mag439dhwvsrshraqw5dmxk9",
+            "targetId": "sch_01mag4v80py9v319bsex0w5c7m",
             "targetName": "inventory/stock.depleted",
             "details": {
               "format": "protobuf",
               "owner": "fulfilment"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.545Z"
+            "createdAt": "2026-12-23T00:29:31.542Z"
           },
           {
-            "id": "aud_01mag439dj1ty5vjgsfkbvyegx",
+            "id": "aud_01mag4v80qmefjyy5bkgb2q2aq",
             "actor": {
               "type": "user",
               "id": "local",
@@ -911,17 +922,17 @@
             },
             "action": "version.published",
             "targetType": "schema",
-            "targetId": "sch_01mag439dhwvsrshraqw5dmxk9",
+            "targetId": "sch_01mag4v80py9v319bsex0w5c7m",
             "targetName": "inventory/stock.depleted",
             "details": {
               "version": 1,
               "compatibility": "compatible"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.546Z"
+            "createdAt": "2026-12-23T00:29:31.543Z"
           },
           {
-            "id": "aud_01mag439dmfydepjbnsjby36gw",
+            "id": "aud_01mag4v80w4js875jsfbkvh1vp",
             "actor": {
               "type": "user",
               "id": "local",
@@ -929,17 +940,17 @@
             },
             "action": "schema.registered",
             "targetType": "schema",
-            "targetId": "sch_01mag439dmfydepjbnsjby36gt",
+            "targetId": "sch_01mag4v80w4js875jsfbkvh1vm",
             "targetName": "inventory/stock.reserved",
             "details": {
               "format": "protobuf",
               "owner": "fulfilment"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.548Z"
+            "createdAt": "2026-12-23T00:29:31.548Z"
           },
           {
-            "id": "aud_01mag439dngcg8t958n60xf3pb",
+            "id": "aud_01mag4v80w4js875jsfbkvh1vs",
             "actor": {
               "type": "user",
               "id": "local",
@@ -947,17 +958,17 @@
             },
             "action": "version.published",
             "targetType": "schema",
-            "targetId": "sch_01mag439dmfydepjbnsjby36gt",
+            "targetId": "sch_01mag4v80w4js875jsfbkvh1vm",
             "targetName": "inventory/stock.reserved",
             "details": {
               "version": 1,
               "compatibility": "compatible"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.549Z"
+            "createdAt": "2026-12-23T00:29:31.548Z"
           },
           {
-            "id": "aud_01mag439dq6fvgpwbe28gj49tq",
+            "id": "aud_01mag4v80yqf599jxdr7x22518",
             "actor": {
               "type": "user",
               "id": "local",
@@ -965,17 +976,17 @@
             },
             "action": "schema.registered",
             "targetType": "schema",
-            "targetId": "sch_01mag439dq6fvgpwbe28gj49tm",
+            "targetId": "sch_01mag4v80yqf599jxdr7x22515",
             "targetName": "logistics/shipment.delivered",
             "details": {
               "format": "json-schema",
               "owner": "fulfilment"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.551Z"
+            "createdAt": "2026-12-23T00:29:31.550Z"
           },
           {
-            "id": "aud_01mag439dssrf00sx3c1tsychf",
+            "id": "aud_01mag4v80zqg2h3r8jqc4ygy60",
             "actor": {
               "type": "user",
               "id": "local",
@@ -983,17 +994,17 @@
             },
             "action": "version.published",
             "targetType": "schema",
-            "targetId": "sch_01mag439dq6fvgpwbe28gj49tm",
+            "targetId": "sch_01mag4v80yqf599jxdr7x22515",
             "targetName": "logistics/shipment.delivered",
             "details": {
               "version": 1,
               "compatibility": "compatible"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.553Z"
+            "createdAt": "2026-12-23T00:29:31.551Z"
           },
           {
-            "id": "aud_01mag439dv59g96knks6ndevje",
+            "id": "aud_01mag4v812v237kdrfn2vfb2aw",
             "actor": {
               "type": "user",
               "id": "local",
@@ -1001,17 +1012,17 @@
             },
             "action": "schema.registered",
             "targetType": "schema",
-            "targetId": "sch_01mag439dv59g96knks6ndevjc",
+            "targetId": "sch_01mag4v812v237kdrfn2vfb2at",
             "targetName": "logistics/shipment.dispatched",
             "details": {
               "format": "json-schema",
               "owner": "fulfilment"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.555Z"
+            "createdAt": "2026-12-23T00:29:31.554Z"
           },
           {
-            "id": "aud_01mag439dxbwmf0f1b5ab2a08t",
+            "id": "aud_01mag4v814c3k3e5gt4q4v8wps",
             "actor": {
               "type": "user",
               "id": "local",
@@ -1019,17 +1030,17 @@
             },
             "action": "version.published",
             "targetType": "schema",
-            "targetId": "sch_01mag439dv59g96knks6ndevjc",
+            "targetId": "sch_01mag4v812v237kdrfn2vfb2at",
             "targetName": "logistics/shipment.dispatched",
             "details": {
               "version": 1,
               "compatibility": "compatible"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.557Z"
+            "createdAt": "2026-12-23T00:29:31.556Z"
           },
           {
-            "id": "aud_01mag439e3ys3w1kzbvvy8qpvw",
+            "id": "aud_01mag4v8191b76an2nvnqbx0k3",
             "actor": {
               "type": "user",
               "id": "local",
@@ -1037,17 +1048,17 @@
             },
             "action": "schema.registered",
             "targetType": "schema",
-            "targetId": "sch_01mag439e2mh3jhkkyjt7h5ktc",
+            "targetId": "sch_01mag4v8191b76an2nvnqbx0k0",
             "targetName": "identity/customer.registered",
             "details": {
               "format": "asyncapi",
               "owner": "identity"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.563Z"
+            "createdAt": "2026-12-23T00:29:31.561Z"
           },
           {
-            "id": "aud_01mag439e5q7fypgpfx60991yj",
+            "id": "aud_01mag4v81c1zhc6kkg52j1qv1p",
             "actor": {
               "type": "user",
               "id": "local",
@@ -1055,17 +1066,18 @@
             },
             "action": "version.published",
             "targetType": "schema",
-            "targetId": "sch_01mag439e2mh3jhkkyjt7h5ktc",
+            "targetId": "sch_01mag4v8191b76an2nvnqbx0k0",
             "targetName": "identity/customer.registered",
             "details": {
               "version": 1,
               "compatibility": "compatible"
             },
             "requestId": null,
-            "createdAt": "2026-12-23T00:16:26.566Z"
+            "createdAt": "2026-12-23T00:29:31.564Z"
           }
         ],
         "apiKeys": [],
+        "users": [],
         "memberships": []
       },
       "usage": [],

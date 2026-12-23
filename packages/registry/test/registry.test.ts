@@ -331,6 +331,16 @@ describe('compatibility and governance', () => {
     });
   });
 
+  it('offers an example of a custom rule that does what it says', async () => {
+    const { example } = r.organisation.policyTypes().find(({ id }) => id === 'custom')!;
+    await r.organisation.savePolicy({ name: 'core', type: 'custom', config: example });
+    const core = (event: string, compatibilityPolicy: 'BACKWARD' | 'FULL_TRANSITIVE') =>
+      r.schemas.register({ event, source: V1, tags: ['core'], compatibilityPolicy });
+    await expect(core('order.created', 'BACKWARD')).rejects.toMatchObject({ code: 'GOVERNANCE_VIOLATION' });
+    expect(await core('order.created', 'FULL_TRANSITIVE')).toMatchObject({ created: true });
+    expect(await register(V1, 'order.viewed')).toMatchObject({ created: true });
+  });
+
   it('keeps deprecated versions out of production', async () => {
     await register(V1);
     await register(V2);
@@ -603,6 +613,8 @@ describe('access', () => {
     await r.organisation.saveMember({ email: 'ADA@example.com', role: 'maintainer' });
     expect((await registry.authenticate(secret)).role).toBe('maintainer');
     expect(await r.organisation.members()).toMatchObject([{ name: 'Ada', role: 'maintainer' }]);
+    await r.organisation.saveMember({ email: 'ada@example.com', name: 'Ada L.', role: 'maintainer' });
+    expect(await r.organisation.members()).toMatchObject([{ id: member.id, name: 'Ada L.' }]);
     await r.organisation.removeMember(member.id);
     await expect(registry.authenticate(secret)).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
   });

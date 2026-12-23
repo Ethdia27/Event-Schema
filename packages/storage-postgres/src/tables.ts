@@ -52,26 +52,37 @@ export const organisations = pgTable('organisations', {
   createdAt: time('created_at').notNull(),
 });
 
-export const users = pgTable('users', {
-  id: key('id').primaryKey(),
-  /** Stored in lower case. */
-  email: text('email').notNull().unique('users_email_key'),
-  name: text('name').notNull(),
-  createdAt: time('created_at').notNull(),
-});
+/** People, as one organisation knows them. Two organisations never share a record of the same person. */
+export const users = pgTable(
+  'users',
+  {
+    orgId: orgId(),
+    id: key('id').primaryKey(),
+    /** Stored in lower case. */
+    email: text('email').notNull(),
+    name: text('name').notNull(),
+    createdAt: time('created_at').notNull(),
+  },
+  (t) => [unique('users_email_key').on(t.orgId, t.email), unique('users_org_id_key').on(t.orgId, t.id)],
+);
 
 export const memberships = pgTable(
   'memberships',
   {
     orgId: orgId(),
     id: key('id').primaryKey(),
-    userId: key('user_id')
-      .notNull()
-      .references(() => users.id),
+    userId: key('user_id').notNull(),
     role: text('role').$type<Role>().notNull(),
     createdAt: time('created_at').notNull(),
   },
-  (t) => [unique('memberships_key').on(t.orgId, t.userId)],
+  (t) => [
+    unique('memberships_key').on(t.orgId, t.userId),
+    foreignKey({
+      name: 'memberships_user_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }),
+  ],
 );
 
 export const projects = pgTable(
@@ -446,12 +457,19 @@ export const apiKeys = pgTable(
     name: text('name').notNull(),
     prefix: text('prefix').notNull(),
     role: text('role').$type<Role>().notNull(),
-    userId: key('user_id').references(() => users.id),
+    userId: key('user_id'),
     createdBy: text('created_by').notNull(),
     createdAt: time('created_at').notNull(),
     expiresAt: time('expires_at'),
     lastUsedAt: time('last_used_at'),
     revokedAt: time('revoked_at'),
   },
-  (t) => [index('api_keys_org_idx').on(t.orgId, t.id)],
+  (t) => [
+    index('api_keys_org_idx').on(t.orgId, t.id),
+    foreignKey({
+      name: 'api_keys_user_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }),
+  ],
 );

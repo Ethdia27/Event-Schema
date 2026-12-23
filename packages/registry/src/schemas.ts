@@ -476,10 +476,11 @@ export class SchemaUseCases extends UseCases {
     subject: Omit<GovernanceSubject, 'schema'> & { schema: SchemaRecord },
   ): Promise<GovernanceResult> {
     const policies = await session.policies.list();
-    const { namespace, name, format, description, owner, tags, metadata } = subject.schema;
+    const { namespace, name, format, description, owner, tags, metadata, compatibilityPolicy } =
+      subject.schema;
     return this.engines.governance.evaluate(policies, {
       ...subject,
-      schema: { namespace, name, format, description, owner, tags, metadata },
+      schema: { namespace, name, format, description, owner, tags, metadata, compatibilityPolicy },
     });
   }
 

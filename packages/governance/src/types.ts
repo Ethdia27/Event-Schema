@@ -1,5 +1,6 @@
 import type { CompatibilityReport } from '@eventschema/compatibility';
 import type {
+  CompatibilityPolicy,
   Deprecation,
   Enforcement,
   EnvironmentKind,
@@ -32,6 +33,8 @@ export interface GovernanceSubject {
     owner: string | null;
     tags: string[];
     metadata: JsonObject;
+    /** Null for a dependency on an event that has no schema. */
+    compatibilityPolicy: CompatibilityPolicy | null;
   };
   version?: { number: number; changelog: string };
   model?: UniversalSchema;

@@ -27,6 +27,7 @@ const subject = (extra: Partial<GovernanceSubject> = {}): GovernanceSubject => (
     owner: 'team-orders',
     tags: ['pii'],
     metadata: { domain: 'sales' },
+    compatibilityPolicy: 'BACKWARD',
   },
   ...extra,
 });

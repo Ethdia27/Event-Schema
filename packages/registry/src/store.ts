@@ -38,6 +38,8 @@ export interface Tables {
   policies: GovernancePolicyRecord;
   audit: AuditRecord;
   apiKeys: ApiKeyRecord;
+  /** People, as this organisation knows them. Others that know the same person have a record of their own. */
+  users: User;
   memberships: MembershipRecord;
 }
 export type TableName = keyof Tables;
@@ -54,6 +56,7 @@ export const UNIQUE: { [K in TableName]?: ReadonlyArray<keyof Tables[K]> } = {
   environments: ['name'],
   declarations: ['serviceId', 'namespace', 'event', 'role', 'environment'],
   policies: ['name'],
+  users: ['email'],
   memberships: ['userId'],
 };
 
@@ -161,7 +164,6 @@ export type StoreSession = { readonly [K in TableName]: Collection<Tables[K]> } 
   validationByDay(filter: ValidationFilter): Promise<ValidationByDay[]>;
   /** Permanently removes a schema that has been marked as deleted, with everything that refers to it. */
   purgeSchema(id: string): Promise<void>;
-  users(ids: readonly string[]): Promise<User[]>;
   /** Stores a key together with the hash of its secret. The hash cannot be read back. */
   insertApiKey(key: ApiKeyRecord, hash: string): Promise<ApiKeyRecord>;
 };
@@ -171,7 +173,6 @@ export interface SystemStore {
   createOrganisation(organisation: Organisation): Promise<Organisation>;
   findOrganisation(slugOrId: string): Promise<Organisation | null>;
   listOrganisations(): Promise<Organisation[]>;
-  findOrCreateUser(user: User): Promise<User>;
   /** Looks up an API key by the hash of its secret. */
   findApiKey(hash: string): Promise<{ organisationId: string; key: ApiKeyRecord } | null>;
   touchApiKey(organisationId: string, id: string, at: string): Promise<void>;

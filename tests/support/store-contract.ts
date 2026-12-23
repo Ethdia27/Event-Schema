@@ -453,7 +453,7 @@ export function describeStore(name: string, open: () => Promise<RegistryStore>):
       });
     });
 
-    it('finds API keys by hash across organisations, and users by email', async () => {
+    it('finds API keys by hash across organisations', async () => {
       const key = {
         id: createId('key'),
         name: 'ci',
@@ -474,21 +474,6 @@ export function describeStore(name: string, open: () => Promise<RegistryStore>):
       expect((await store.system.findApiKey(hash))?.key.lastUsedAt).toBe(NOW);
       expect(JSON.stringify(await store.transaction(org, (s) => s.apiKeys.list()))).not.toContain(hash);
 
-      const email = `Ada-${key.id}@Example.com`;
-      const user = await store.system.findOrCreateUser({
-        id: createId('usr'),
-        email,
-        name: 'Ada',
-        createdAt: NOW,
-      });
-      const again = await store.system.findOrCreateUser({
-        id: createId('usr'),
-        email: email.toLowerCase(),
-        name: 'Other',
-        createdAt: NOW,
-      });
-      expect(again).toEqual(user);
-      expect(await store.transaction(org, (s) => s.users([user.id, 'usr_missing']))).toEqual([user]);
       await expect(store.transaction('org_missing', async () => 1)).rejects.toMatchObject({
         code: 'NOT_FOUND',
       });

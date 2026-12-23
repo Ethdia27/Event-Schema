@@ -152,6 +152,20 @@ describe('security', () => {
     expect((await api.admin('GET', `/v1/approvals?state=pending`)).body.data).toHaveLength(1);
   });
 
+  it('does not tell an organisation what others know about a person', async () => {
+    const email = `${MARK}@example.com`;
+    const start = new Date().toISOString();
+    const { status, body } = await api.call(api.rival.keys.admin, 'PUT', '/v1/members', {
+      email,
+      role: 'viewer',
+    });
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ email, name: email, role: 'viewer' });
+    expect(body.id).not.toBe(ids.member);
+    expect(body.createdAt >= start).toBe(true);
+    expect((await api.admin('GET', '/v1/members')).body.data).toMatchObject([{ id: ids.member, name: MARK }]);
+  });
+
   it('gives each role only its rights', async () => {
     const source = objectSchema({ a: 'string' });
     const matrix: Array<[string, string, unknown, string]> = [
