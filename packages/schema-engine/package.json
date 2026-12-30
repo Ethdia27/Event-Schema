@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@eventschema/core": "workspace:*",
-    "ajv": "^8.20.0",
+    "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1",
     "avsc": "^5.7.9",
     "protobufjs": "^8.8.1",
