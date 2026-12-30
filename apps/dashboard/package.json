@@ -25,7 +25,7 @@
     "@eventschema/impact-analysis": "workspace:*",
     "@eventschema/registry": "workspace:*",
     "@eventschema/sdk": "workspace:*",
-    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@fontsource-variable/ibm-plex-sans": "^6.0.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@lezer/highlight": "^1.2.5",
     "@tanstack/react-query": "^5.108.9",
