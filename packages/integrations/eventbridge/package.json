@@ -40,7 +40,7 @@
     }
   },
   "devDependencies": {
-    "@aws-sdk/client-eventbridge": "^3.1195.0",
-    "@aws-sdk/client-sqs": "^3.1195.0"
+    "@aws-sdk/client-eventbridge": "^3.1197.0",
+    "@aws-sdk/client-sqs": "^3.1197.0"
   }
 }

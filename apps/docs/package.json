@@ -12,7 +12,7 @@
     "preview": "vitepress preview"
   },
   "devDependencies": {
-    "@aws-sdk/client-eventbridge": "^3.1195.0",
+    "@aws-sdk/client-eventbridge": "^3.1197.0",
     "@eventschema/api": "workspace:*",
     "@eventschema/cli": "workspace:*",
     "@eventschema/codegen": "workspace:*",
@@ -32,7 +32,7 @@
     "@google-cloud/pubsub": "^6.5.2",
     "@nats-io/jetstream": "^3.5.0",
     "@nats-io/transport-node": "^3.5.0",
-    "amqplib": "^2.4.4",
+    "amqplib": "^2.4.5",
     "kafkajs": "^2.2.4",
     "vitepress": "2.0.0-alpha.21",
     "zod": "^4.6.7"

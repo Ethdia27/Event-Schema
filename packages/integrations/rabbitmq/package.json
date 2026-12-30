@@ -40,6 +40,6 @@
     }
   },
   "devDependencies": {
-    "amqplib": "^2.4.4"
+    "amqplib": "^2.4.5"
   }
 }
